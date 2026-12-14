@@ -84,6 +84,8 @@
   .field { margin-bottom:14px; }
   .lab, .legend { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600; margin-bottom:5px; }
   .chips { margin-top:6px; display:flex; gap:6px; }
+  .yrs { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; } .yrs label { display:block; font-size:12px; color:var(--mid); margin-bottom:2px; } .yrs input { padding:7px 6px; }
+  .yrtoggle { display:inline-flex; align-items:center; gap:6px; margin-top:5px; color:var(--mid); cursor:pointer; }
   .chip { border:1px solid var(--line); background:#fff; border-radius:99px; padding:3px 11px; font-size:13px; }
   .chip:hover { background:var(--soft); } .chip[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
   fieldset { border:none; padding:0; margin:0 0 14px; }
@@ -186,7 +188,7 @@
     <p class="small"><b>Who is who:</b> <b>Castello</b> = the building next to the villa, becoming a hotel. <b>Investor</b> = buys and renovates the Castello. <b>Operator</b> = runs the hotel and pays rent.</p>
     <nav class="toc" aria-label="Contents"><b>Contents</b>
       <ol><li><a href="#d-use">Using the tool</a></li><li><a href="#d-a">Keep the villa</a></li><li><a href="#d-b">Share of the Castello</a></li>
-        <li><a href="#d-ramp">Hotel profit ramp-up</a></li><li><a href="#d-assume">Where the numbers come from</a></li><li><a href="#d-defaults">Default values</a></li><li><a href="#d-out">What is not included</a></li></ol></nav>
+        <li><a href="#d-years">Values by year</a></li><li><a href="#d-assume">Where the numbers come from</a></li><li><a href="#d-defaults">Default values</a></li><li><a href="#d-out">What is not included</a></li></ol></nav>
 
     <details id="d-use" open><summary>Using the tool</summary>
       <ul>
@@ -203,28 +205,28 @@
         <li><b>Fixed rent:</b> you get a set % of the villa’s value each year, however the villa does. <span class="muted">6.5% × €330,000 = €21,450.</span></li>
         <li><b>Share with floor and cap:</b> a revenue share, but never less than a floor and never more than a cap. The floor protects you in a bad year; the cap protects the operator in a very good one. <span class="muted">50% of revenue, but at least 5% of villa value (€16,500) and at most 25% (€82,500). At default revenue (€30,000 share) neither limit applies.</span></li>
         <li><b>Minimum plus bonus:</b> a guaranteed minimum, plus a share of revenue above a threshold. <span class="muted">€16,500, plus 20% of revenue above €33,000.</span></li>
-      </ul></details>
+      </ul>
+      <p><b>Villa value, yearly increase:</b> raises the villa value every year from year 2, so the fixed rent, the floor and the cap rise with it. Use it for inflation or an agreed step-up. <span class="muted">At 2%, the €330,000 value becomes €336,600 in year 2, and a 6.5% fixed rent goes from €21,450 to €21,879.</span></p></details>
 
     <details id="d-b"><summary>Share of the Castello</summary>
       <p>The villa is exchanged for a share of the whole Castello. The hotel operator pays rent to the Castello owners, and you receive your share of it.</p>
       <ul>
         <li><b>Castello’s share</b> (your share of the Castello) = villa value ÷ (villa value + Castello price + investor’s renovation spend). The operator’s part of the renovation buys no share, so it is left out.</li>
-        <li><b>Yearly income</b> = your share × the rent the operator pays. That rent is a fixed amount, plus an optional % of hotel turnover.</li>
-        <li><b>Rent grace period:</b> the operator pays no rent in the first months after opening. When the Dashboard switch is on, the Year 1, 3, 5 and 10-year figures take these months off.</li>
-        <li><b>Compared to current:</b> the rent, or the share, you would need to earn today’s rent in a full year.</li>
+        <li><b>Yearly income</b> = your share × the rent the operator pays that year. That rent is a fixed amount, plus an optional % of hotel turnover. The fixed rent can rise by a yearly %, for inflation or an agreed step-up.</li>
+        <li><b>Rent grace period:</b> the operator pays no rent in the first months after opening. Year 1’s rent is a full year’s rent; when the Dashboard switch is on, the grace months are taken off it.</li>
+        <li><b>Compared to current:</b> the year-1 rent, or the share, you would need to earn today’s rent.</li>
         <li><b>Rent affordability:</b> checks the hotel makes enough profit to pay the rent. If the check fails, your income still shows the full rent. Treat it as a warning that the operator may struggle to pay.
-          <ul><li>Hotel turnover (all money the hotel takes in) = rooms × 365 × occupancy (share of nights sold) × room rate × (1 + other revenue, such as events).</li>
+          <ul><li>Hotel turnover (all money the hotel takes in) = room revenue + F&amp;B and other revenue (events, commissions). F&amp;B can be entered in € or as a % of room revenue.</li>
             <li>Hotel profit = margin (the part of turnover left as profit before rent) × turnover.</li>
             <li>The hotel can afford a rent up to profit ÷ safety ratio. A safety ratio of 1.4 means profit should be at least 1.4 times the rent.</li>
-            <li>For years 1–5 the profit is reduced by the ramp-up, and compared with the rent due that year.</li></ul></li>
+            <li>Each of years 1–10 is checked: the rent due that year (none in the grace months) against that year’s profit. A fixed rent that rises while revenue stays flat can fail in later years.</li></ul></li>
       </ul></details>
 
-    <details id="d-ramp"><summary>Hotel profit ramp-up</summary>
-      <p>A new hotel needs a few years to fill its rooms, so its profit starts low and grows to a normal year. The ramp-up is that growth, shown as a % of a normal year’s profit. In Share of the Castello it only affects the rent affordability check, because the rent is fixed. In Keep the villa it also scales villa revenue in years 1–5. That is a rough guide: the curves describe hotel profit, not villa revenue. Two curves to choose from:</p>
-      <ul>
-        <li><b>Slow ramp-up</b> (default): 0%, 20%, 55%, 85%, then 100% in years 1–5. <span class="tag">Our assumption</span> Chosen because the safer view should lead when deciding whether to give up the villa.</li>
-        <li><b>2026/12 plan:</b> 62%, 92%, then 100% from year 3. <span class="tag plan">Operator plan</span> Taken from the operator’s business plan (file dated 2026/12). Its figures assume an opening in January 2026, which has passed, so it is out of date and may be optimistic.</li>
-      </ul></details>
+    <details id="d-years"><summary>Values by year</summary>
+      <p>Revenue, rents and the profit margin can be one value for every year, or vary by year. Tick <b>Varies by year</b> under an input to enter years 1, 2, 3, 4 and 5+. The year 5+ value applies to years 5 to 10.</p>
+      <ul><li><b>A hotel that takes time to fill:</b> enter lower revenue in the first years. A new hotel usually needs a few years to reach a normal year.</li>
+        <li><b>A rent that steps up:</b> enter each year’s fixed rent, or use the yearly increase for a steady %.</li>
+        <li><b>Example:</b> the 2026/12 plan’s margin is 26%, 33%, then 35% from year 3.</li></ul></details>
 
     <details id="d-assume"><summary>Where the numbers come from</summary>
       <p>Each default value has one of four sources. The default value tables below show the source of every input, and the reason behind each of our assumptions.</p>
@@ -239,9 +241,9 @@
 
     <details id="d-out"><summary>What is not included</summary>
       <ul><li>Tax, loans, legal costs and purchase costs. All figures are gross.</li>
-        <li>Yearly rent increases.</li>
+        <li>Rent changes other than a yearly % or a value by year, such as a one-off revaluation.</li>
         <li>Whether the operator stays in business.</li>
-        <li>The 28 rooms in the operator’s plan may include the villas. If so, hotel profit, and so the rent the hotel can afford, may be overstated.</li></ul></details>
+        <li>The room revenue in the operator’s plan may include the villas. If so, hotel profit, and so the rent the hotel can afford, may be overstated.</li></ul></details>
   </div>
 </dialog>
 <dialog id="linkdlg" aria-labelledby="link-title">
@@ -267,9 +269,12 @@ const KEY = 'castello-villa-calc-v1', DEF_RENT = 21600;
 
 // ---------- model ----------
 const DEF = {
-  A: { Pv:60000, V:330000, mech:'cap', Ps:.5, Rp:.065, Fp:.05, Cp:.25, Tv:33000, Pa:.2 },
-  B: { V:330000, C:1150000, CR:1875000, Sf:240000, Tp:0, G:6, N:28, Occ:.5, ADR:245, Fb:.25, M:.35, X:1.4 }
+  A: { Pv:60000, V:330000, Vi:0, mech:'cap', Ps:.5, Rp:.065, Fp:.05, Cp:.25, Tv:33000, Pa:.2 },
+  B: { V:330000, C:1150000, CR:1875000, Sf:240000, Si:0, Tp:0, G:6, R:1251950, Fb:.25, Fe:312988, M:.35, X:1.4 }
 };
+// Inputs that can vary by year: one number, or five numbers for years 1, 2, 3, 4 and 5+
+const YEARLY = ['Pv', 'Sf', 'Tp', 'R', 'Fb', 'Fe', 'M'];
+const at = (v, y) => Array.isArray(v) ? v[Math.min(y, 4)] : v;
 const MECH = {
   share: { n:'Revenue share', c:'#c2410c', f:i => i.Ps*i.Pv,
            d:i => `${pct(i.Ps)} of villa revenue. The hotel pays running costs.` },
@@ -282,13 +287,14 @@ const MECH = {
 };
 const OPT = { A:'Keep the villa', B:'Share of the Castello' };
 // Option A inputs each rent type uses; the rest are greyed out in the editor
-const USES = { share:['Pv','Ps'], fixed:['V','Rp'], cap:['Pv','V','Ps','Fp','Cp'], bonus:['Pv','V','Fp','Tv','Pa'] };
+const USES = { share:['Pv','Ps'], fixed:['V','Vi','Rp'], cap:['Pv','V','Vi','Ps','Fp','Cp'], bonus:['Pv','V','Vi','Fp','Tv','Pa'] };
 
-// u: input unit; tier: where the field sits in the editor
+// u: input unit; tier: where the field sits in the editor; yr: can vary by year
 const FIELDS = {
   A: [
-    { k:'Pv', l:'Villa revenue a year', u:'€', tier:'key', chips:[30000,60000,100000], h:'What the hotel earns from renting the villa to its guests in a year.' },
+    { k:'Pv', l:'Villa revenue a year', u:'€', tier:'key', yr:1, chips:[30000,60000,100000], h:'What the hotel earns from renting the villa to its guests in a year.' },
     { k:'V',  l:'Villa value', u:'€', tier:'key', h:'Sets the fixed rent, the floor and the cap.' },
+    { k:'Vi', l:'Villa value, yearly increase', u:'%', tier:'more', h:'Inflation or an agreed step-up. Raises the villa value every year from year 2, so the fixed rent, floor and cap rise with it.' },
     { k:'Ps', l:'Your share of villa revenue', u:'%', tier:'more', h:'Used by “Revenue share” and “Share with floor and cap”.' },
     { k:'Rp', l:'Fixed rent, % of villa value', u:'%', tier:'more' },
     { k:'Fp', l:'Floor and minimum, % of villa value', u:'%', tier:'more', h:'The least you get in a year under “Share with floor and cap” and “Minimum plus bonus”.' },
@@ -300,44 +306,44 @@ const FIELDS = {
     { k:'V',  l:'Villa value', u:'€', tier:'key', h:'What the villa counts for when it joins the Castello. Sets your share.' },
     { k:'C',  l:'Castello price', u:'€', tier:'key', h:'What the investor pays for the Castello.' },
     { k:'CR', l:'Investor’s renovation spend', u:'€', tier:'key', h:'The investor’s part of the renovation. It adds to their share. The operator’s part buys no share and is not counted.' },
-    { k:'Sf', l:'Fixed rent from the operator', u:'€', tier:'key', h:'What the hotel operator pays the Castello owners.' },
-    { k:'Tp', l:'Extra rent, % of hotel turnover', u:'%', tier:'key', h:'Optional rent on top of the fixed rent, tied to the hotel’s sales.' },
-    { k:'N',   l:'Hotel rooms', u:'', tier:'hotel', h:'Rooms in the operator’s business plan. May include the villas.' },
-    { k:'Occ', l:'Occupancy', u:'%', tier:'hotel', h:'Share of room-nights sold in a year.' },
-    { k:'ADR', l:'Average room rate, net of VAT', u:'€', post:'a night', tier:'hotel' },
-    { k:'Fb',  l:'Other revenue on top of rooms', u:'%', tier:'hotel', h:'Events and commissions. The operator sells no food or drink itself.' },
-    { k:'M',   l:'Operating profit margin', u:'%', tier:'hotel', h:'Profit before rent, as a share of the hotel’s turnover.' },
-    { k:'X',   l:'Safety ratio', u:'×', tier:'hotel', h:'Hotel profit should be at least this many times the rent. 1.4 is the usual market minimum.' },
-    { k:'G',   l:'Rent grace period', u:'months', tier:'more', h:'Months after opening when the operator pays no rent.' }
+    { k:'Sf', l:'Fixed rent from the operator', u:'€', tier:'key', yr:1, h:'What the hotel operator pays the Castello owners.' },
+    { k:'Si', l:'Fixed rent, yearly increase', u:'%', tier:'key', h:'Inflation or an agreed step-up. Raises the fixed rent every year from year 2.' },
+    { k:'Tp', l:'Turnover rent, % of hotel turnover', u:'%', tier:'key', yr:1, h:'Optional rent on top of the fixed rent, tied to the hotel’s sales (rooms plus F&B and other revenue).' },
+    { k:'R',  l:'Room revenue', u:'€', post:'a year', tier:'hotel', yr:1, h:'What the hotel takes in from rooms in a year, net of VAT.' },
+    { k:'Fb', l:'F&B and other revenue', u:'%', post:'of room revenue', tier:'hotel', yr:1, h:'Food and drink, events and commissions.' },
+    { k:'Fe', l:'F&B and other revenue', u:'€', post:'a year', tier:'hotel', yr:1, h:'Food and drink, events and commissions.' },
+    { k:'M',  l:'Operating profit margin', u:'%', tier:'hotel', yr:1, h:'Profit before rent, as a share of the hotel’s turnover.' },
+    { k:'X',  l:'Safety ratio', u:'×', tier:'hotel', h:'Hotel profit should be at least this many times the rent. 1.4 is the usual market minimum.' },
+    { k:'G',  l:'Rent grace period', u:'months', tier:'more', h:'Months after opening when the operator pays no rent.' }
   ]
 };
 
-// Hotel profit in years 1-5 as a share of a full year. slow: the source doc's assumption; plan: the operator's business plan.
-const RAMP = { slow: { n:'Slow ramp-up', p:[0, .2, .55, .85, 1] }, plan: { n:'2026/12 plan', p:[.62, .92, 1, 1, 1] } };
-const RAMP_TIP_A = 'Villa revenue in years 1–5 as a share of a normal year, using the hotel’s profit ramp-up as a rough guide. Slow ramp-up: 0, 20, 55, 85, 100%. 2026/12 plan: 62, 92, 100%. A floor or fixed rent still applies.';
-const RAMP_TIP = 'Hotel profit in years 1–5 as a share of a normal year. Slow ramp-up: 0, 20, 55, 85, 100% (the source doc’s assumption). 2026/12 plan: 62, 92, 100% (the operator’s business plan file of 2026/12). No rent is due in the rent grace period.';
+// Old ramp-up curves, kept only to convert saved Keep the villa scenarios into yearly villa revenue
+const OLD_RAMP = { slow:[0, .2, .55, .85, 1], plan:[.62, .92, 1, 1, 1] };
+const graceIn = (G, y) => Math.min(12, Math.max(0, G - 12*y)); // rent-free months in year y+1
 function calc(s, rent) {
   const i = s.in;
-  const ramp = RAMP[s.ramp || 'slow'].p, rp = y => ramp[Math.min(y, ramp.length - 1)];
   if (s.opt === 'A') {
-    // villa revenue follows the ramp-up in years 1-5; floors and fixed rent still apply
-    const inc = MECH[i.mech].f(i), yearInc = y => MECH[i.mech].f({ ...i, Pv: i.Pv * rp(y) });
-    return { inc, yearInc, total: Y => { let t = 0; for (let y = 0; y < Y; y++) t += yearInc(y); return t; } };
+    // villa value rises by the yearly increase from year 2; floors and fixed rent follow it
+    const yearInc = y => MECH[i.mech].f({ ...i, Pv: at(i.Pv, y), V: i.V * (1 + i.Vi) ** y });
+    return { inc: yearInc(0), inc5: yearInc(4), yearInc, total: Y => { let t = 0; for (let y = 0; y < Y; y++) t += yearInc(y); return t; } };
   }
   const O = i.V / (i.V + i.C + i.CR) || 0;
-  const T = i.N * 365 * i.Occ * i.ADR * (1 + i.Fb);
-  const GOP = i.M * T, S = i.Sf + i.Tp * T, inc = O * S;
-  const maxS = i.X > 0 ? GOP / i.X : Infinity;
-  // Each of years 1-5: rent actually due that year (none in the grace months) vs what that year's profit allows
-  const years = ramp.map((p, y) => {
-    const paid = 12 - Math.min(12, Math.max(0, i.G - 12*y)); // months of year y+1 after the grace period
-    const due = S * paid / 12, max = i.X > 0 ? maxS * p : Infinity; // safety ratio 0: no check
+  // Years 1-10: turnover, rent and profit. Rent = fixed (rising by Si) + turnover %
+  const ys = Array.from({ length: 10 }, (_, y) => {
+    const R = at(i.R, y), T = R + (s.fbe ? at(i.Fe, y) : at(i.Fb, y) * R);
+    return { T, S: at(i.Sf, y) * (1 + i.Si) ** y + at(i.Tp, y) * T, GOP: at(i.M, y) * T };
+  });
+  // Each year: rent actually due (none in the grace months) vs what that year's profit allows
+  const years = ys.map((x, y) => {
+    const due = x.S * (12 - graceIn(i.G, y)) / 12, max = i.X > 0 ? x.GOP / i.X : Infinity; // safety ratio 0: no check
     return { due, max, ok: due <= max + 0.5 };
   });
-  return { inc, O, T, GOP, S, maxS, years, ok: years.every(x => x.ok),
+  const S = ys[0].S;
+  return { inc: O * S, inc5: O * ys[4].S, O, S, T: ys[0].T, GOP: ys[0].GOP, maxS: i.X > 0 ? ys[0].GOP / i.X : Infinity, years, ok: years.every(x => x.ok),
     needS: O ? rent / O : Infinity, needO: S ? rent / S : Infinity,
     // grace: the Dashboard switch; on = no income in the first G months
-    total: (Y, grace) => inc * (12*Y - (grace ? Math.min(i.G, 12*Y) : 0)) / 12 };
+    total: (Y, grace) => ys.slice(0, Y).reduce((t, x, y) => t + O * x.S * (12 - (grace ? graceIn(i.G, y) : 0)) / 12, 0) };
 }
 const periodValue = (s, Y) => calc(s, state.rent).total(Y, state.grace);
 
@@ -346,6 +352,7 @@ const EUR = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR', m
 const eur = v => Number.isFinite(v) ? EUR.format(Math.round(v)) : '—';
 const pct = (v, d = 2) => Number.isFinite(v) ? +(v*100).toFixed(d) + '%' : '—';
 const kEur = v => v >= 1e6 ? '€' + +(v/1e6).toFixed(2) + 'M' : v >= 1000 ? '€' + Math.round(v/1000) + 'k' : eur(v);
+const kv = v => Array.isArray(v) ? kEur(v[0]) + ' → ' + kEur(v[4]) : kEur(v); // a value that may vary by year
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const delta = (v, base) => { if (!base) return ''; const d = Math.round((v/base - 1)*100); return `<span class="delta">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}% vs current rent</span>`; };
 const deltaShort = (v, base) => { if (!base) return '—'; const d = Math.round((v/base - 1)*100); return `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}%`; };
@@ -356,13 +363,13 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 function suggest(s) {
   const i = s.in;
-  if (s.opt === 'A') return `Keep villa · ${MECH[i.mech].n.toLowerCase()} · ${kEur(i.Pv)}`;
+  if (s.opt === 'A') return `Keep villa · ${MECH[i.mech].n.toLowerCase()} · ${kv(i.Pv)}`;
   const r = calc(s, state.rent);
   return `Castello share · ${pct(r.O)} · rent ${kEur(r.S)}`;
 }
 const nameOf = s => s.name.trim() || suggest(s);
 function terms(s, r) {
-  if (s.opt === 'A') return `${MECH[s.in.mech].n} · revenue ${kEur(s.in.Pv)}${s.in.Pv === DEF.A.Pv ? ' <span class="tag">assumed</span>' : ''}`;
+  if (s.opt === 'A') return `${MECH[s.in.mech].n} · revenue ${kv(s.in.Pv)}${s.in.Pv === DEF.A.Pv ? ' <span class="tag">assumed</span>' : ''}`;
   const a = afford(r);
   return `Share ${pct(r.O)} · rent ${kEur(r.S)}${a.ok ? '' : ` · <span class="warn">⚠ ${a.short}</span>`}`;
 }
@@ -370,27 +377,31 @@ function terms(s, r) {
 // ---------- storage, validation, links ----------
 function cleanScenario(x) {
   if (!x || (x.opt !== 'A' && x.opt !== 'B')) return null;
-  const d = DEF[x.opt], inp = {};
+  const d = DEF[x.opt], inp = {}, src = { ...(x.in && typeof x.in === 'object' ? x.in : {}) };
+  // Older versions: hotel turnover came from rooms × 365 × occupancy × room rate, and Keep the villa followed a ramp-up curve
+  if (x.opt === 'B' && src.R === undefined && src.N !== undefined) src.R = (+src.N || 0) * 365 * (+src.Occ || 0) * (+src.ADR || 0);
+  if (x.opt === 'A' && typeof x.ramp === 'string' && Object.hasOwn(OLD_RAMP, x.ramp) && !Array.isArray(src.Pv) && Number.isFinite(+src.Pv) && src.Pv !== null && src.Pv !== '')
+    src.Pv = OLD_RAMP[x.ramp].map(p => Math.round(p * src.Pv));
+  const one = (v, dv) => v !== null && v !== '' && typeof v !== 'object' && Number.isFinite(+v) ? Math.max(0, +v) : dv;
   for (const k in d) {
-    const v = x.in && x.in[k];
+    const v = src[k];
     inp[k] = k === 'mech' ? (Object.hasOwn(MECH, v) ? v : d[k])
-           : (v !== null && v !== '' && Number.isFinite(+v) ? Math.max(0, +v) : d[k]);
+           : YEARLY.includes(k) && Array.isArray(v) ? (v.length === 5 && v.every(n => one(n, null) !== null) ? v.map(n => one(n)) : d[k])
+           : one(v, d[k]);
   }
   // ids arrive from shared links: allow only safe characters, they go into HTML attributes
   const s = { id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), opt: x.opt, name: String(x.name || '').slice(0, 100),
            notes: String(x.notes || '').slice(0, 2000), in: inp };
-  s.ramp = Object.hasOwn(RAMP, x.ramp) ? x.ramp : 'slow';
-  if (x.opt === 'B') s.sfm = x.sfm === true; // sfm: fixed rent shown per month; stored yearly
+  if (x.opt === 'B') { s.sfm = x.sfm === true; s.fbe = x.fbe === true; } // sfm: fixed rent shown per month (stored yearly); fbe: F&B entered in €
   return s;
 }
 // Switch the draft's type. The other type's inputs are kept until the editor closes; villa value carries over.
 function switchType(opt) {
   const s = state.draft; if (s.opt === opt) return;
-  state.alt[s.opt] = { in: s.in, sfm: s.sfm, ramp: s.ramp };
+  state.alt[s.opt] = { in: s.in, sfm: s.sfm, fbe: s.fbe };
   const prev = state.alt[opt], fresh = cleanScenario({ opt, in: {} });
   s.opt = opt; s.in = prev ? prev.in : fresh.in; s.in.V = state.alt[s.opt === 'A' ? 'B' : 'A'].in.V;
-  delete s.sfm; if (opt === 'B') s.sfm = prev ? prev.sfm : false;
-  if (prev) s.ramp = prev.ramp;
+  delete s.sfm; delete s.fbe; if (opt === 'B') { s.sfm = prev ? prev.sfm : false; s.fbe = prev ? prev.fbe : false; }
 }
 const num = (v, d) => v !== null && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : d;
 const toB64 = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -420,8 +431,8 @@ function load() {
   if (!state.list) { // first visit: three scenarios to start from
     state.list = [
       cleanScenario({ opt:'A', name:'Keep the villa · 50% revenue share', in:{ mech:'share', Ps:.5 } }),
-      cleanScenario({ opt:'B', name:'Investor offer · slow ramp-up', in:{} }),
-      cleanScenario({ opt:'B', name:'Investor offer · 2026/12 ramp-up', ramp:'plan', in:{} })
+      cleanScenario({ opt:'B', name:'Investor offer', in:{} }),
+      cleanScenario({ opt:'B', name:'2026/12 plan', sfm:true, fbe:true, in:{ Sf:108000, Si:.03, G:0, R:1280000, Fe:351000, M:[.26, .33, .35, .35, .35] } })
     ];
   }
 }
@@ -487,13 +498,15 @@ function renderDash() {
 const GRACE_TIP = 'Share of the Castello only. The investor offer gives the operator its first months after opening without rent (6 by default). On: the villa earns nothing in those months. Off: rent is paid from day 1. Applies to the Year 1, 3, 5 and 10-year figures and the chart.';
 const newButtons = () => `<button class="btn primary" data-new="B">+ Add scenario</button>`;
 
-// Short verdict on years 1-5, e.g. "Tight in years 1–3"
+// Short verdict on years 1-10, e.g. "Tight in years 1–3" or "Tight from year 8"
 function afford(r) {
   if (r.ok) return { ok: true, t: 'Likely yes', short: 'Likely yes' };
-  if (!r.years[4].ok) return { ok: false, t: 'Maybe not, even once the hotel runs normally', short: 'Maybe not' };
-  const bad = r.years.map((x, y) => x.ok ? 0 : y + 1).filter(Boolean);
-  const span = bad.length === 1 ? `year ${bad[0]}` : `years ${bad[0]}–${bad[bad.length-1]}`;
-  return { ok: false, t: `Tight in ${span}, fine from year ${bad[bad.length-1] + 1}`, short: `Tight in ${span}` };
+  const bad = r.years.map((x, y) => x.ok ? 0 : y + 1).filter(Boolean), n = r.years.length;
+  if (bad.length === n) return { ok: false, t: 'Maybe not, in any year', short: 'Maybe not' };
+  const runs = bad.reduce((a, y) => (a.length && a[a.length-1][1] === y - 1 ? a[a.length-1][1] = y : a.push([y, y]), a), []);
+  const short = 'Tight ' + runs.map(([f, l]) => l === n ? `from year ${f}` : f === l ? `in year ${f}` : `in years ${f}–${l}`).join(' and ');
+  const last = bad[bad.length-1];
+  return { ok: false, t: short + (last < n ? `, fine from year ${last + 1}` : ''), short };
 }
 // Source and reason for each default; values themselves are read from DEF so they always match the calculator
 const SRC = {
@@ -510,15 +523,14 @@ const SRC = {
   C:  ['fact', 'Investor’s proposal: €1.05M to €1.15M. The top of the range is used, which gives a smaller share.'],
   CR: ['fact', 'Investor’s proposal: €1.875M of the €2.5M renovation.'],
   Sf: ['fact', 'Investor’s proposal.'],
+  Si: ['fact', 'The investor’s proposal has no increase. The 2026/12 plan’s lease rises 3% a year.'],
+  Vi: ['own', 'No increase assumed. Set it for inflation or an agreed step-up.'],
   Tp: ['own', 'Not in the investor’s proposal. We assume no turnover rent.'],
   G:  ['fact', 'Investor’s proposal.'],
-  N:  ['plan', 'May include the villas.'],
-  Occ:['plan', 'About 50% a year; the hotel closes November to February.'],
-  ADR:['plan', 'About €245 a night, before VAT is added.'],
-  Fb: ['plan', 'Events and commissions; the plan shows 19% to 27%.'],
-  M:  ['plan', 'The plan’s normal year (2028). First year 26%; Italian benchmark about 43%.'],
-  X:  ['mkt', 'Hotel profit should be at least 1.4 times the rent. This is the usual healthy minimum for hotel leases.'],
-  ramp: ['own', 'The safer view should lead when deciding whether to give up the villa.']
+  R:  ['plan', '28 rooms × 365 × 50% occupancy × €245 a night. The same every year. The rooms may include the villas.'],
+  Fb: ['plan', 'Events and commissions; the plan shows 19% to 27%. The operator sells no food or drink itself.'],
+  M:  ['plan', 'The plan’s normal year (2028). The plan shows 26%, 33%, 35% in its first three years; Italian benchmark about 43%.'],
+  X:  ['mkt', 'Hotel profit should be at least 1.4 times the rent. This is the usual healthy minimum for hotel leases.']
 };
 const TAG = { fact:['fact', 'Fact'], plan:['plan', 'Operator plan'], mkt:['mkt', 'Market'], own:['', 'Our assumption'] };
 function openDocs() {
@@ -529,10 +541,10 @@ function openDocs() {
   const table = (h, body) => `<h4>${h}</h4><table><tr><th class="l">Input</th><th>Default</th><th class="l">Source</th><th class="l">Why</th></tr>${body}</table>`;
   const html =
     table('Both options', tr('Current rent', `${eur(DEF_RENT)} a year`, 'rent') + rows('A', ['V'])) +
-    table('Keep the villa', rows('A', ['Pv', 'Ps', 'Rp', 'Fp', 'Cp', 'Tv', 'Pa']) +
+    table('Keep the villa', rows('A', ['Pv', 'Vi', 'Ps', 'Rp', 'Fp', 'Cp', 'Tv', 'Pa']) +
       tr('Default rent type', `${MECH[DEF.A.mech].n} <a href="#d-types" class="small">(what is this?)</a>`, 'mech')) +
-    table('Share of the Castello: the deal', rows('B', ['C', 'CR', 'Sf', 'Tp', 'G'])) +
-    table('Share of the Castello: the hotel', rows('B', ['N', 'Occ', 'ADR', 'Fb', 'M', 'X']) + tr('Hotel profit ramp-up', RAMP.slow.n, 'ramp'));
+    table('Share of the Castello: the deal', rows('B', ['C', 'CR', 'Sf', 'Si', 'Tp', 'G'])) +
+    table('Share of the Castello: the hotel', rows('B', ['R', 'Fb', 'M', 'X']));
   const n = (html.match(/<tr class="/g) || []).length, own = (html.match(/<tr class="own"/g) || []).length;
   document.getElementById('docs-defaults').innerHTML = `<p><b>${own} of ${n}</b> defaults are our assumptions (highlighted). The rest come from the lease, the investor’s proposal, the operator’s plan or the market.</p>` + html;
   document.getElementById('docs').showModal();
@@ -540,11 +552,11 @@ function openDocs() {
 function detailHTML(s, r) {
   const i = s.in, f = FIELDS[s.opt].filter(f => f.tier === 'key');
   const items = f.map(x => `<div><span>${x.l}</span>${fmtField(x, i[x.k], s)}</div>`);
-  if (s.opt === 'A') items.push(`<div><span>Rent type</span>${MECH[i.mech].n}</div>`, `<div><span>Ramp-up</span>${RAMP[s.ramp].n}</div>`);
+  if (s.opt === 'A') items.push(`<div><span>Rent type</span>${MECH[i.mech].n}</div>`);
   else {
     const a = afford(r);
     items.push(`<div><span>Castello’s share</span>${pct(r.O)}</div>`,
-      `<div><span>Rent affordability</span>${a.ok ? '✓ Likely yes' : `<span class="warn">⚠ ${a.t}</span>`} <span class="muted">(${RAMP[s.ramp].n})</span></div>`);
+      `<div><span>Rent affordability</span>${a.ok ? '✓ Likely yes' : `<span class="warn">⚠ ${a.t}</span>`}</div>`);
   }
   return `<div class="dgrid">${items.join('')}</div>
     ${s.notes ? `<p class="small" style="margin:0 0 12px"><span class="muted">Notes:</span> ${esc(s.notes)}</p>` : ''}
@@ -563,8 +575,9 @@ function barsHTML() {
 }
 
 function fmtField(f, v, s) {
+  if (Array.isArray(v)) return fmtField(f, v[0], s) + ' → ' + fmtField(f, v[4], s);
   if (f.k === 'Sf') return s && s.sfm ? eur(v/12) + ' a month' : eur(v) + ' a year';
-  if (f.u === '%') return pct(v);
+  if (f.u === '%') return pct(v) + (f.post ? ' ' + f.post : '');
   if (f.u === '€') return eur(v) + (f.post ? ' ' + f.post : '');
   return v + (f.u ? ' ' + f.u : '');
 }
@@ -575,35 +588,44 @@ function openEditor(s, editId) {
   state.view = 'edit'; render(); scrollTo(0, 0);
 }
 
+// Shown value <-> stored value: % fields are stored as fractions, a monthly fixed rent as yearly
+const toShown = (f, v, s) => f.u === '%' ? +(v*100).toFixed(4) : f.k === 'Sf' && s.sfm ? +(v/12).toFixed(2) : v;
+const fromShown = (f, v, s) => f.u === '%' ? v / 100 : f.k === 'Sf' && s.sfm ? v * 12 : v;
 function fieldHTML(f, v, s) {
-  const monthly = f.k === 'Sf' && s.sfm;
-  const shown = f.u === '%' ? +(v*100).toFixed(4) : monthly ? +(v/12).toFixed(2) : v;
-  const step = f.u === '%' ? 0.1 : f.u === '€' ? (f.k === 'ADR' ? 10 : monthly ? 100 : 1000) : f.u === '×' ? 0.1 : 1;
-  const pre = f.u === '€' ? '€' : '', post = f.k === 'Sf' ? (monthly ? 'a month' : 'a year') : f.u === '€' ? (f.post || '') : f.u;
-  const unit = f.k === 'Sf' ? `<div class="seg sm" role="group" aria-label="Fixed rent per">${[[0,'Per year'],[1,'Per month']].map(([m,l]) =>
-    `<button type="button" data-sfm="${m}" aria-pressed="${!!m === !!s.sfm}">${l}</button>`).join('')}</div>` : '';
+  const monthly = f.k === 'Sf' && s.sfm, byYear = Array.isArray(v);
+  const step = f.u === '%' ? 0.1 : f.u === '€' ? (monthly ? 100 : 1000) : f.u === '×' ? 0.1 : 1;
+  const pre = f.u === '€' ? '€' : '', post = f.k === 'Sf' ? (monthly ? 'a month' : 'a year') : f.u === '€' ? (f.post || '') : f.u + (f.post ? ' ' + f.post : '');
+  const seg = (label, attr, opts, on) => `<div class="seg sm" role="group" aria-label="${label}">${opts.map(([m, l]) =>
+    `<button type="button" ${attr}="${m}" aria-pressed="${!!m === !!on}">${l}</button>`).join('')}</div>`;
+  const unit = f.k === 'Sf' ? seg('Fixed rent per', 'data-sfm', [[0,'Per year'],[1,'Per month']], s.sfm)
+    : f.k === 'Fb' || f.k === 'Fe' ? seg('F&B and other revenue as', 'data-fbe', [[0,'% of rooms'],[1,'€ a year']], s.fbe) : '';
   const own = SRC[f.k] && SRC[f.k][0] === 'own', amt = f.u === '€';
-  return `<div class="field" data-fk="${f.k}"><div class="lab"><label for="f-${f.k}">${f.l}</label>${own ? `<span class="tag" data-own="${f.k}">Our assumption</span>` : ''}${unit}${f.h ? `<button type="button" class="i" aria-label="About ${esc(f.l)}: ${esc(f.h)}" data-tip="${esc(f.h)}">i</button>` : ''}</div>
-    <div class="inp">${pre ? `<span class="u">${pre}</span>` : ''}<input id="f-${f.k}" data-k="${f.k}" ${amt ? `type="text" data-amt value="${fmtIn(shown)}"` : `type="number" min="0" step="${step}" value="${shown}"`} inputmode="decimal" aria-describedby="e-${f.k}">${post ? `<span class="u">${post}</span>` : ''}</div>
+  const box = (id, val, y) => `<div class="inp">${pre && !byYear ? `<span class="u">${pre}</span>` : ''}<input id="${id}" data-k="${f.k}"${y !== undefined ? ` data-y="${y}"` : ''} ${amt ? `type="text" data-amt value="${fmtIn(toShown(f, val, s))}"` : `type="number" min="0" step="${step}" value="${toShown(f, val, s)}"`} inputmode="decimal" aria-describedby="e-${f.k}">${post && !byYear ? `<span class="u">${post}</span>` : ''}</div>`;
+  const input = byYear
+    ? `<div class="yrs">${v.map((x, y) => `<div><label for="f-${f.k}-${y}">Year ${y < 4 ? y + 1 : '5+'}</label>${box(`f-${f.k}-${y}`, x, y)}</div>`).join('')}</div><div class="small muted">In ${pre ? '€' + (post ? ', ' + post : '') : post}</div>`
+    : box(`f-${f.k}`, v);
+  return `<div class="field" data-fk="${f.k}"><div class="lab"><label for="f-${f.k}${byYear ? '-0' : ''}">${f.l}</label>${own ? `<span class="tag" data-own="${f.k}">Our assumption</span>` : ''}${unit}${f.h ? `<button type="button" class="i" aria-label="About ${esc(f.l)}: ${esc(f.h)}" data-tip="${esc(f.h)}">i</button>` : ''}</div>
+    ${input}
     <div class="err" id="e-${f.k}" hidden></div>
+    ${f.yr ? `<label class="yrtoggle small"><input type="checkbox" data-yr="${f.k}" ${byYear ? 'checked' : ''}> Varies by year</label>` : ''}
     ${f.chips ? `<div class="chips">${f.chips.map(c => `<button type="button" class="chip" data-chip="${c}" aria-pressed="${v === c}">${kEur(c)}</button>`).join('')}</div>` : ''}
     ${s.opt === 'A' ? '<div class="offnote">Not used by this rent type. Used by the other rent types in the chart.</div>' : ''}</div>`;
 }
 
 function renderEdit() {
   const s = state.draft, i = s.in, F = FIELDS[s.opt];
-  const group = t => F.filter(f => f.tier === t).map(f => fieldHTML(f, i[f.k], s)).join('');
+  const group = t => F.filter(f => f.tier === t && f.k !== (s.fbe ? 'Fb' : 'Fe')).map(f => fieldHTML(f, i[f.k], s)).join('');
   const left = s.opt === 'A' ? `
       ${group('key')}
       <fieldset><div class="legend">Rent type</div>
         ${Object.entries(MECH).map(([k, m]) => `<label class="radio"><input type="radio" name="mech" value="${k}" ${i.mech === k ? 'checked' : ''}>
           <span class="sw" style="background:${m.c}"></span><span><b>${m.n}</b><small data-desc="${k}">${m.d(i)}</small></span></label>`).join('')}
       </fieldset>
-      <details><summary>Parameters</summary>${group('more')}</details>`
+      <details id="addl"><summary>Parameters</summary>${group('more')}</details>`
     : `
       ${group('key')}
       <details id="addl"><summary>Additional parameters</summary>${group('more')}
-        <div class="hgroup"><h3>Hotel</h3><p class="muted">Used to check the hotel can afford the rent, and for extra rent.</p>${group('hotel')}</div></details>`;
+        <div class="hgroup"><h3>Hotel</h3><p class="muted">Used for the turnover rent, and to check the hotel can afford the rent.</p>${group('hotel')}</div></details>`;
   app.innerHTML = `
     <button class="link" data-act="back">← All scenarios</button>
     <div class="typebar"><span class="muted small">Scenario type</span>
@@ -635,28 +657,24 @@ function updateEdit() {
   d.className = 'state' + (isDirty() ? ' dirty' : '');
   document.querySelectorAll('[data-own]').forEach(el => el.hidden = i[el.dataset.own] !== DEF[s.opt][el.dataset.own]);
   const tip = (l, t) => `<button type="button" class="i" aria-label="About ${l}: ${t}" data-tip="${t}">i</button>`;
-  const incCard = `<div class="stat"><div class="k">Yearly income</div><div class="v">${eur(r.inc)}</div><div class="s">${delta(r.inc, rent)}</div></div>`;
+  const incCard = `<div class="stat"><div class="k">Yearly income ${tip('yearly income', 'Year 1, and year 5 once revenue and rent have settled. Rent grace period not counted.')}</div><div class="v">${eur(r.inc)} <span class="small muted" style="font-weight:400">year 1</span></div><div class="s num">${delta(r.inc, rent)} Year 5: ${eur(r.inc5)}</div></div>`;
   const cols = '<tr><th class="l"></th><th>Year 1</th><th>3 years</th><th>5 years</th><th>10 years</th></tr>';
   const row = (l, fn, cls = '') => `<tr class="${cls}"><td class="l">${l}</td>${[1,3,5,10].map(Y => `<td>${eur(fn(Y))}</td>`).join('')}</tr>`;
-  const rampSel = (label, t) => `<div class="lab"><label for="ramp" class="small">${label}</label>
-        <select id="ramp" style="margin-left:auto;margin-right:8px">${Object.entries(RAMP).map(([k, v]) =>
-          `<option value="${k}" ${s.ramp === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>${tip('the ramp-up options', t)}</div>`;
   const yard = row('Current rent', Y => rent*Y, 'yard');
   if (s.opt === 'A') {
     const used = USES[i.mech];
     document.querySelectorAll('[data-fk]').forEach(el => el.classList.toggle('off', !used.includes(el.dataset.fk)));
-    const range = FIELDS.A[0].chips.map(x => `<span${x === i.Pv ? ' class="cur"' : ''}>${kEur(x)}</span><span${x === i.Pv ? ' class="cur"' : ''}>${eur(MECH[i.mech].f({ ...i, Pv: x }))} a year</span>`).join('');
+    const pv5 = at(i.Pv, 4), range = FIELDS.A[0].chips.map(x => `<span${x === i.Pv ? ' class="cur"' : ''}>${kEur(x)}</span><span${x === i.Pv ? ' class="cur"' : ''}>${eur(MECH[i.mech].f({ ...i, Pv: x }))} a year</span>`).join('');
     document.getElementById('res').innerHTML = `<div class="stats">${incCard}
-        <div class="stat"><div class="k">If villa revenue is ${tip('villa revenue', 'Villa revenue is our assumption: there is no rental data yet. These are the values we test.')}</div><div class="range">${range}</div></div></div>
-      <div class="card" style="padding:8px 16px">${rampSel('Villa revenue ramp-up', RAMP_TIP_A)}<table>${cols}${row('This scenario', r.total)}${yard}</table></div>
-      <div class="card"><h3>How each rent type pays as villa revenue changes</h3>${chartA(i, rent)}</div>`;
+        <div class="stat"><div class="k">If villa revenue is ${tip('villa revenue', 'Villa revenue is our assumption: there is no rental data yet. These are the values we test, as a year-1 income.')}</div><div class="range">${range}</div></div></div>
+      <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row('This scenario', r.total)}${yard}</table></div>
+      <div class="card"><h3>How each rent type pays as villa revenue changes</h3>${chartA({ ...i, Pv: pv5 }, rent, Array.isArray(i.Pv))}</div>`;
     return fitRes();
   }
-  const g = i.G ? `${i.G}-month rent grace period` : 'rent grace period', a = afford(r), gap = r.S - r.needS;
-  const zero = r.years.map((x, y) => RAMP[s.ramp].p[y] === 0 ? y + 1 : 0).filter(Boolean);
+  const g = i.G ? `${i.G}-month rent grace period` : 'rent grace period', a = afford(r), gap = r.S - r.needS, shownYears = [0, 1, 2, 3, 4, 9];
   document.getElementById('res').innerHTML = `<div class="stats">${incCard}
       <div class="stat"><div class="k">Castello’s share</div><div class="v">${pct(r.O)}</div></div>
-      <div class="stat"><div class="k">Compared to current ${tip('compared to current', 'What it takes to earn the current rent in a full year. Rent grace period not counted.')}</div>
+      <div class="stat"><div class="k">Compared to current ${tip('compared to current', 'What it takes to earn the current rent in year 1, against this scenario’s year-1 rent. Rent grace period not counted.')}</div>
         <div class="v sm num">Rent ≥ ${eur(r.needS)} / yr<br><span class="muted" style="font-weight:400">or</span> share ≥ ${pct(r.needO)}</div>
         <div class="s ${gap >= 0 ? '' : 'warn'}">${gap >= 0 ? `✓ Met: this rent is ${eur(gap)} above` : `⚠ Not met: this rent is ${eur(-gap)} short`}</div></div>
       <button type="button" class="stat" data-act="aff" aria-expanded="${!!state.affOpen}" aria-controls="aff"><div class="k">Rent affordability</div>
@@ -664,12 +682,11 @@ function updateEdit() {
     </div>
     <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row(`With grace period ${tip('the rent grace period', `First ${g}: the operator pays no rent and the villa earns nothing.`)}`, Y => r.total(Y, true))}${row('Without grace period', Y => r.total(Y, false))}${yard}</table></div>
     <details id="aff" ${state.affOpen ? 'open' : ''}><summary>Rent affordability, year by year</summary>
-      ${rampSel('Hotel profit ramp-up', RAMP_TIP)}
-      <table class="small" style="margin-top:8px"><tr><th class="l"></th>${r.years.map((_, y) => `<th>Year ${y+1}</th>`).join('')}</tr>
-        <tr><td class="l" style="white-space:nowrap">Affordable</td>${r.years.map(x => `<td>${eur(x.max)}</td>`).join('')}</tr>
-        <tr><td class="l" style="white-space:nowrap">Rent due</td>${r.years.map(x => `<td>${eur(x.due)}</td>`).join('')}</tr>
-        <tr><td class="l"></td>${r.years.map(x => `<td>${x.ok ? '✓' : '<span class="warn">⚠</span>'}</td>`).join('')}</tr></table>
-      ${zero.length ? `<div class="muted small" style="margin-top:6px">Year ${zero.join(', ')}: hotel opening year, no profit assumed (${RAMP[s.ramp].n.toLowerCase()}).</div>` : ''}
+      <table class="small" style="margin-top:8px"><tr><th class="l"></th>${shownYears.map(y => `<th>Year ${y+1}</th>`).join('')}</tr>
+        <tr><td class="l" style="white-space:nowrap">Affordable</td>${shownYears.map(y => `<td>${eur(r.years[y].max)}</td>`).join('')}</tr>
+        <tr><td class="l" style="white-space:nowrap">Rent due</td>${shownYears.map(y => `<td>${eur(r.years[y].due)}</td>`).join('')}</tr>
+        <tr><td class="l"></td>${shownYears.map(y => `<td>${r.years[y].ok ? '✓' : '<span class="warn">⚠</span>'}</td>`).join('')}</tr></table>
+      ${r.years.slice(5, 9).some(x => !x.ok) ? `<div class="muted small" style="margin-top:6px">Also tight in year ${r.years.map((x, y) => y >= 5 && y < 9 && !x.ok ? y + 1 : 0).filter(Boolean).join(', ')}.</div>` : ''}
       <button class="link small" data-act="hotel">Change hotel assumptions</button></details>`;
   document.querySelector('#aff summary').addEventListener('click', () => state.affJust = true);
   document.getElementById('aff').addEventListener('toggle', e => {
@@ -686,7 +703,7 @@ function fitRes() {
 }
 addEventListener('resize', fitRes);
 
-function chartA(i, rent) {
+function chartA(i, rent, byYear) {
   const W = 480, H = 240, L = 52, R = 14, T = 14, B = 34;
   const xmax = Math.max(120000, Math.ceil(i.Pv * 1.25 / 20000) * 20000);
   const xs = Array.from({ length: 121 }, (_, n) => n * xmax / 120);
@@ -701,11 +718,18 @@ function chartA(i, rent) {
       <text x="${X(xmax*t)}" y="${H - B + 16}" text-anchor="${t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}">${kEur(xmax*t)}</text>`).join('')}
     <text x="${(L + W - R)/2}" y="${H - 4}" text-anchor="middle">Villa revenue a year</text>
     <line x1="${X(i.Pv)}" x2="${X(i.Pv)}" y1="${T}" y2="${H - B}" stroke="#9aa1ad" stroke-dasharray="2 3"/>
-    <text x="${X(i.Pv) + 4}" y="${T + 10}">your revenue</text>
+    <text x="${X(i.Pv) + 4}" y="${T + 10}">your revenue${byYear ? ', year 5+' : ''}</text>
     ${series.filter(s => s.k !== i.mech).map(line).join('')}${line(series.find(s => s.k === i.mech))}
     <line x1="${L}" x2="${W - R}" y1="${Y(rent)}" y2="${Y(rent)}" stroke="#1d2433" stroke-width="1.5" stroke-dasharray="6 4"/>
     <text x="${W - R}" y="${Y(rent) - 5}" text-anchor="end" style="fill:#1d2433">current rent</text>
   </svg><div class="muted small">Coloured lines match the rent types on the left. Bold line: the one you picked.</div>`;
+}
+
+// Re-draw the editor (e.g. a field changed shape), keeping open sections and focus
+function reEdit(sel) {
+  const open = [...document.querySelectorAll('#form details')].map(d => d.open);
+  renderEdit(); document.querySelectorAll('#form details').forEach((d, n) => d.open = !!open[n]);
+  document.querySelector(sel)?.focus();
 }
 
 function leaveEditor(after) {
@@ -746,13 +770,15 @@ app.addEventListener('click', e => {
   if (t.dataset.row) { state.open = state.open === t.dataset.row ? null : t.dataset.row; render(); return document.querySelector(`.rowbtn[data-row="${CSS.escape(t.dataset.row)}"]`)?.focus(); }
   if (t.dataset.per) { state.per = +t.dataset.per; return render(); }
   if (t.dataset.type) { switchType(t.dataset.type); return renderEdit(); }
-  if (t.dataset.sfm) {
-    state.draft.sfm = t.dataset.sfm === '1';
-    const open = document.getElementById('addl')?.open; renderEdit();
-    if (open) document.getElementById('addl').open = true;
-    return document.querySelector(`[data-sfm="${t.dataset.sfm}"]`).focus();
+  if (t.dataset.sfm) { state.draft.sfm = t.dataset.sfm === '1'; return reEdit(`[data-sfm="${t.dataset.sfm}"]`); }
+  if (t.dataset.fbe) {
+    // switch F&B between % of room revenue and €, converting the current values year by year
+    const s = state.draft, i = s.in, to = t.dataset.fbe === '1'; if (to === s.fbe) return;
+    const yearly = Array.isArray(i.Fb) || Array.isArray(i.Fe) || Array.isArray(i.R), conv = y => to ? Math.round(at(i.Fb, y) * at(i.R, y)) : at(i.R, y) ? +(at(i.Fe, y) / at(i.R, y)).toFixed(6) : 0;
+    i[to ? 'Fe' : 'Fb'] = yearly ? [0, 1, 2, 3, 4].map(conv) : conv(0); s.fbe = to;
+    return reEdit(`[data-fbe="${t.dataset.fbe}"]`);
   }
-  if (t.dataset.chip) { state.draft.in.Pv = +t.dataset.chip; const el = document.getElementById('f-Pv'); el.value = fmtIn(+t.dataset.chip); el.removeAttribute('aria-invalid'); document.getElementById('e-Pv').hidden = true; return updateEdit(); }
+  if (t.dataset.chip) { state.draft.in.Pv = +t.dataset.chip; return reEdit(`[data-chip="${t.dataset.chip}"]`); }
   const s = id && state.list.find(x => x.id === id);
   if (act === 'edit') openEditor(s, s.id);
   else if (act === 'dup') {
@@ -765,7 +791,7 @@ app.addEventListener('click', e => {
   else if (act === 'link') copyLink();
   else if (act === 'docs') openDocs();
   else if (act === 'aff') { const d = document.getElementById('aff'); state.affJust = true; d.open = !d.open; }
-  else if (act === 'hotel') { const d = document.getElementById('addl'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('f-N').focus({ preventScroll: true }); }
+  else if (act === 'hotel') { const d = document.getElementById('addl'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelector('[data-k="R"]').focus({ preventScroll: true }); }
   else if (act === 'back') leaveEditor();
   else if (act === 'save') commit(false);
   else if (act === 'saveNew') commit(true);
@@ -776,18 +802,24 @@ app.addEventListener('input', e => {
   else if (t.id === 'notes') s.notes = t.value;
   else if (t.name === 'mech') { s.in.mech = t.value; }
   else if (t.dataset.k) {
-    const f = FIELDS[s.opt].find(f => f.k === t.dataset.k), v = parseIn(t.value), err = document.getElementById('e-' + f.k);
+    const f = FIELDS[s.opt].find(f => f.k === t.dataset.k), v = parseIn(t.value), err = document.getElementById('e-' + f.k), y = t.dataset.y;
     if (!Number.isFinite(v) || v < 0) {
       t.setAttribute('aria-invalid', 'true'); err.hidden = false;
-      err.textContent = `${t.value.trim() === '' ? 'Empty' : 'Not a valid number'}. Results still use ${fmtField(f, s.in[f.k], s)}.`;
+      err.textContent = `${y !== undefined ? `Year ${+y < 4 ? +y + 1 : '5+'}: ` : ''}${t.value.trim() === '' ? 'Empty' : 'Not a valid number'}. Results still use ${fmtField(f, y !== undefined ? s.in[f.k][y] : s.in[f.k], s)}.`;
       return;
     }
-    t.removeAttribute('aria-invalid'); err.hidden = true;
-    s.in[f.k] = f.u === '%' ? v / 100 : f.k === 'Sf' && s.sfm ? v * 12 : v;
+    t.removeAttribute('aria-invalid');
+    err.hidden = !t.closest('.field').querySelector('[aria-invalid="true"]');
+    if (y !== undefined) s.in[f.k][y] = fromShown(f, v, s); else s.in[f.k] = fromShown(f, v, s);
   } else return;
   updateEdit();
 });
-app.addEventListener('change', e => { if (e.target.id === 'ramp') { state.draft.ramp = e.target.value; updateEdit(); return document.getElementById('ramp').focus(); }
+app.addEventListener('change', e => {
+  const k = e.target.dataset.yr;
+  if (k) { // varies by year: copy the value into five boxes, or keep the year-1 box
+    const i = state.draft.in; i[k] = e.target.checked ? Array(5).fill(i[k]) : i[k][0];
+    return reEdit(`[data-yr="${k}"]`);
+  }
   if (e.target.id === 'grace') { state.grace = e.target.checked; renderDash(); document.getElementById('grace').focus(); } });
 document.getElementById('rent').addEventListener('input', e => {
   const v = parseIn(e.target.value); if (!Number.isFinite(v) || v < 0) return;
@@ -810,25 +842,42 @@ function toast(msg) { const el = document.getElementById('toast'); el.textConten
 (function selfCheck() {
   const near = (a, b, msg) => console.assert(Math.abs(a - b) < 3, msg, a, b);
   const b = calc(cleanScenario({ opt:'B', in:{} }), 21600);
-  near(b.O * 1e4, 984, 'B share 9.84%'); near(b.inc, 23607, 'B full year');
+  near(b.O * 1e4, 984, 'B share 9.84%'); near(b.inc, 23607, 'B year 1'); near(b.inc5, 23607, 'B year 5');
   near(b.total(3, true), 59016, 'B 3y with grace'); near(b.total(3, false), 70820, 'B 3y without grace');
   near(b.total(10, true), 224262, 'B 10y'); near(b.total(1, true), 11803, 'B year 1 with grace');
-  near(calc(cleanScenario({ opt:'A', in:{ mech:'share' } }), 0).total(5), 78000, 'A slow ramp-up 5y');
-  near(calc(cleanScenario({ opt:'A', in:{} }), 0).total(5), 105000, 'A floor in ramp-up');
-  console.assert(calc(cleanScenario({ opt:'B', in:{ X:0 } }), 0).ok, 'safety ratio 0 means no check'); near(b.maxS, 391234, 'B rent ceiling'); near(b.needS, 219600, 'B rent needed');
-  console.assert(b.years.map(x => x.ok).join() === 'false,false,false,true,true' && b.years[0].due === 120000, 'slow ramp-up years');
-  console.assert(calc(cleanScenario({ opt:'B', ramp:'plan', in:{} }), 21600).ok && cleanScenario({ opt:'B', ramp:'x', in:{} }).ramp === 'slow', 'plan ramp-up');
+  near(b.maxS, 391234, 'B rent ceiling'); near(b.needS, 219600, 'B rent needed');
+  console.assert(b.ok && b.years.length === 10 && b.years[0].due === 120000, 'B flat revenue: affordable every year');
+  console.assert(calc(cleanScenario({ opt:'B', in:{ X:0, R:0 } }), 0).ok, 'safety ratio 0 means no check');
+  // 2026/12 plan: €9,000 a month rising 3% a year, no grace
+  const pl = calc(cleanScenario({ opt:'B', sfm:true, fbe:true, in:{ Sf:108000, Si:.03, G:0, R:1280000, Fe:351000, M:[.26,.33,.35,.35,.35] } }), 21600);
+  near(pl.total(1, true), 10623, 'plan year 1'); near(pl.total(3, true), 32834, 'plan 3y'); near(pl.total(5, false), 56399, 'plan 5y'); near(pl.total(10, true), 121780, 'plan 10y');
+  near(pl.years[0].max, .26 * 1631000 / 1.4, 'plan year-1 margin'); console.assert(pl.ok, 'plan affordable');
+  // a rising fixed rent against flat revenue fails late
+  const late = afford(calc(cleanScenario({ opt:'B', in:{ Si:.08 } }), 0));
+  console.assert(late.short === 'Tight from year 8', 'late affordability', late.short);
+  const early = afford(calc(cleanScenario({ opt:'B', in:{ R:[300000, 700000, 1251950, 1251950, 1251950] } }), 0));
+  console.assert(early.t === 'Tight in years 1–2, fine from year 3', 'early affordability', early.t);
+  // turnover rent by year, on rooms + F&B
+  near(calc(cleanScenario({ opt:'B', in:{ Sf:0, Tp:[0, .1, .1, .1, .1], G:0 } }), 0).total(2), .1 * 1251950 * 1.25 * 330000 / 3355000, 'turnover by year');
   const a = k => calc(cleanScenario({ opt:'A', in:{ mech:k } }), 21600).inc;
   near(a('share'), 30000, 'A share'); near(a('fixed'), 21450, 'A fixed'); near(a('cap'), 30000, 'A cap'); near(a('bonus'), 21900, 'A bonus');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'share' } }), 0).total(10), 300000, 'A flat 10y');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'share', Pv:[0, 12000, 33000, 51000, 60000] } }), 0).total(5), 78000, 'A revenue by year');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'fixed', Vi:.02 } }), 0).yearInc(1), 21879, 'A value increase');
   near(calc(cleanScenario({ opt:'A', in:{ mech:'cap', Pv:20000 } }), 0).inc, 16500, 'A floor');
   near(calc(cleanScenario({ opt:'A', in:{ mech:'cap', Pv:200000 } }), 0).inc, 82500, 'A cap limit');
+  // older saved scenarios and links
+  const oldB = cleanScenario({ opt:'B', ramp:'slow', in:{ N:28, Occ:.5, ADR:245, Fb:.25 } }), oldA = cleanScenario({ opt:'A', ramp:'slow', in:{ mech:'share', Pv:60000 } });
+  console.assert(oldB.in.R === 1251950 && !('ramp' in oldB) && oldA.in.Pv.join() === '0,12000,33000,51000,60000', 'old scenario conversion');
+  console.assert(cleanScenario({ opt:'B', in:{ R:[1, 2, 3] } }).in.R === DEF.B.R && cleanScenario({ opt:'B', in:{ R:[1, 2, 'x', 4, 5] } }).in.R === DEF.B.R
+    && cleanScenario({ opt:'B', in:{ C:[1, 2, 3, 4, 5] } }).in.C === DEF.B.C && cleanScenario({ opt:'B', in:{ M:[.1, -1, .3, .3, .3] } }).in.M.join() === '0.1,0,0.3,0.3,0.3', 'yearly list validation');
   const s = cleanScenario({ opt:'B', name:'x', in:{ C:'1e6' } });
   console.assert(JSON.parse(fromB64(toB64(JSON.stringify(s)))).in.C === 1e6, 'link round trip');
   console.assert(cleanScenario({ opt:'Z' }) === null && cleanScenario({ opt:'A', in:{ Pv:-5, mech:'nope' } }).in.mech === 'cap', 'validation');
   console.assert(cleanScenario({ opt:'B', in:{} }).sfm === false && cleanScenario({ opt:'B', sfm:true, in:{} }).sfm === true && !('sfm' in cleanScenario({ opt:'A', in:{} })), 'per-month flag');
   console.assert(Object.values(USES).every(u => u.every(k => k in DEF.A)), 'rent-type field map');
   console.assert(parseIn('1,150,000') === 1150000 && parseIn(' 2 500 ') === 2500 && Number.isNaN(parseIn('')) && Number.isNaN(parseIn('12a')) && fmtIn(1150000) === '1,150,000', 'amount parsing');
-  console.assert(cleanScenario({ opt:'A', id:'"><img src=x onerror=alert(1)>', in:{ mech:'constructor' } }).id.indexOf('<') < 0 && cleanScenario({ opt:'A', in:{ mech:'constructor' } }).in.mech === DEF.A.mech && cleanScenario({ opt:'B', ramp:'__proto__', in:{} }).ramp === 'slow', 'shared-link validation');
+  console.assert(cleanScenario({ opt:'A', id:'"><img src=x onerror=alert(1)>', in:{ mech:'constructor' } }).id.indexOf('<') < 0 && cleanScenario({ opt:'A', in:{ mech:'constructor' } }).in.mech === DEF.A.mech && cleanScenario({ opt:'A', ramp:'__proto__', in:{ Pv:1 } }).in.Pv === 1, 'shared-link validation');
   console.assert(cleanScenario({ opt:'A', in:{} }).id && cleanScenario({ opt:'A', in:{} }).id !== 'undefined', 'new scenario gets an id');
   window.__selfCheckRan = true;
 })();
