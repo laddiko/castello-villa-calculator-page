@@ -98,7 +98,7 @@
   details p { margin:0 0 12px; font-size:13px; }
   textarea { width:100%; font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; }
   textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px #0f766e22; }
-  .res { position:sticky; top:16px; display:grid; gap:16px; }
+  .res { position:sticky; top:16px; display:grid; gap:12px; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .stat { border:1px solid var(--line); border-radius:var(--r); padding:10px 16px; background:#fff; text-align:left; font:inherit; color:inherit; }
   button.stat { cursor:pointer; } button.stat:hover { border-color:var(--ink); }
@@ -106,7 +106,7 @@
   .stat .v { font-size:24px; font-weight:700; letter-spacing:-.02em; margin-top:4px; font-variant-numeric:tabular-nums; }
   .stat .s { font-size:13px; margin-top:2px; }
   .stat .v.sm { font-size:17px; line-height:1.3; }
-  .res .stats ~ .card td.l { white-space:nowrap; } .res .stats ~ .card td, .res .stats ~ .card th { padding-top:8px; padding-bottom:8px; }
+  .res .stats ~ .card td.l { white-space:nowrap; } .res .stats ~ .card td, .res .stats ~ .card th { padding-top:6px; padding-bottom:6px; }
   .res details { margin:0; background:#fff; border-radius:var(--r); padding:12px 16px; }
   .big { font-size:34px; font-weight:700; letter-spacing:-.02em; margin-right:8px; }
   .res table { margin-top:14px; } .res td:first-child { white-space:normal; }
@@ -190,10 +190,10 @@
 
     <details id="d-use" open><summary>Using the tool</summary>
       <ul>
-        <li><b>Dashboard:</b> every saved scenario in one table, with a chart for a full year, 3, 5 or 10 years. Click a row to see its details.</li>
+        <li><b>Dashboard:</b> every saved scenario in one table, with a chart for year 1, 3, 5 or 10 years. Click a row to see its details.</li>
         <li><b>Add or edit a scenario:</b> pick the scenario type at the top and change any input. Results update as you type. Save keeps the scenario in this browser.</li>
         <li><b>Copy link:</b> copies a link holding all your scenarios and the current rent. Whoever opens it gets them added to their own list.</li>
-        <li><b>Include rent grace period</b> (Share of the Castello only): On: the villa earns nothing in the first months, when the operator pays no rent. Off: the villa keeps its current rent in those months.</li>
+        <li><b>Include rent grace period</b> (Share of the Castello only): the investor offer gives the operator its first months after opening without rent. On: the villa earns nothing in those months. Off: rent is paid from day 1. The number of months is set in each scenario.</li>
       </ul></details>
 
     <details id="d-a"><summary>Keep the villa</summary>
@@ -210,7 +210,7 @@
       <ul>
         <li><b>Castello’s share</b> (your share of the Castello) = villa value ÷ (villa value + Castello price + investor’s renovation spend). The operator’s part of the renovation buys no share, so it is left out.</li>
         <li><b>Yearly income</b> = your share × the rent the operator pays. That rent is a fixed amount, plus an optional % of hotel turnover.</li>
-        <li><b>Rent grace period:</b> the operator pays no rent in the first months after opening. The 3, 5 and 10-year totals take these months off.</li>
+        <li><b>Rent grace period:</b> the operator pays no rent in the first months after opening. When the Dashboard switch is on, the Year 1, 3, 5 and 10-year figures take these months off.</li>
         <li><b>Compared to current:</b> the rent, or the share, you would need to earn today’s rent in a full year.</li>
         <li><b>Rent affordability:</b> checks the hotel makes enough profit to pay the rent. If the check fails, your income still shows the full rent. Treat it as a warning that the operator may struggle to pay.
           <ul><li>Hotel turnover (all money the hotel takes in) = rooms × 365 × occupancy (share of nights sold) × room rate × (1 + other revenue, such as events).</li>
@@ -220,7 +220,7 @@
       </ul></details>
 
     <details id="d-ramp"><summary>Hotel profit ramp-up</summary>
-      <p>A new hotel needs a few years to fill its rooms, so its profit starts low and grows to a normal year. The ramp-up is that growth, shown as a % of a normal year’s profit. It only affects the rent affordability check, never your income. Two curves to choose from:</p>
+      <p>A new hotel needs a few years to fill its rooms, so its profit starts low and grows to a normal year. The ramp-up is that growth, shown as a % of a normal year’s profit. In Share of the Castello it only affects the rent affordability check, because the rent is fixed. In Keep the villa it also scales villa revenue in years 1–5. That is a rough guide: the curves describe hotel profit, not villa revenue. Two curves to choose from:</p>
       <ul>
         <li><b>Slow ramp-up</b> (default): 0%, 20%, 55%, 85%, then 100% in years 1–5. <span class="tag">Our assumption</span> Chosen because the safer view should lead when deciding whether to give up the villa.</li>
         <li><b>2026/12 plan:</b> 62%, 92%, then 100% from year 3. <span class="tag plan">Operator plan</span> Taken from the operator’s business plan (file dated 2026/12). Its figures assume an opening in January 2026, which has passed, so it is out of date and may be optimistic.</li>
@@ -314,26 +314,32 @@ const FIELDS = {
 
 // Hotel profit in years 1-5 as a share of a full year. slow: the source doc's assumption; plan: the operator's business plan.
 const RAMP = { slow: { n:'Slow ramp-up', p:[0, .2, .55, .85, 1] }, plan: { n:'2026/12 plan', p:[.62, .92, 1, 1, 1] } };
+const RAMP_TIP_A = 'Villa revenue in years 1–5 as a share of a normal year, using the hotel’s profit ramp-up as a rough guide. Slow ramp-up: 0, 20, 55, 85, 100%. 2026/12 plan: 62, 92, 100%. A floor or fixed rent still applies.';
 const RAMP_TIP = 'Hotel profit in years 1–5 as a share of a normal year. Slow ramp-up: 0, 20, 55, 85, 100% (the source doc’s assumption). 2026/12 plan: 62, 92, 100% (the operator’s business plan file of 2026/12). No rent is due in the rent grace period.';
 function calc(s, rent) {
   const i = s.in;
-  if (s.opt === 'A') { const inc = MECH[i.mech].f(i); return { inc, total: Y => inc*Y }; }
+  const ramp = RAMP[s.ramp || 'slow'].p, rp = y => ramp[Math.min(y, ramp.length - 1)];
+  if (s.opt === 'A') {
+    // villa revenue follows the ramp-up in years 1-5; floors and fixed rent still apply
+    const inc = MECH[i.mech].f(i), yearInc = y => MECH[i.mech].f({ ...i, Pv: i.Pv * rp(y) });
+    return { inc, yearInc, total: Y => { let t = 0; for (let y = 0; y < Y; y++) t += yearInc(y); return t; } };
+  }
   const O = i.V / (i.V + i.C + i.CR) || 0;
   const T = i.N * 365 * i.Occ * i.ADR * (1 + i.Fb);
   const GOP = i.M * T, S = i.Sf + i.Tp * T, inc = O * S;
   const maxS = i.X > 0 ? GOP / i.X : Infinity;
   // Each of years 1-5: rent actually due that year (none in the grace months) vs what that year's profit allows
-  const years = RAMP[s.ramp || 'slow'].p.map((p, y) => {
+  const years = ramp.map((p, y) => {
     const paid = 12 - Math.min(12, Math.max(0, i.G - 12*y)); // months of year y+1 after the grace period
-    const due = S * paid / 12, max = maxS * p;
+    const due = S * paid / 12, max = i.X > 0 ? maxS * p : Infinity; // safety ratio 0: no check
     return { due, max, ok: due <= max + 0.5 };
   });
   return { inc, O, T, GOP, S, maxS, years, ok: years.every(x => x.ok),
     needS: O ? rent / O : Infinity, needO: S ? rent / S : Infinity,
-    // paid: the current rent keeps coming during the rent-free months
-    total: (Y, paid) => { const m = Math.min(i.G, 12*Y); return inc*(12*Y - m)/12 + (paid ? m*rent/12 : 0); } };
+    // grace: the Dashboard switch; on = no income in the first G months
+    total: (Y, grace) => inc * (12*Y - (grace ? Math.min(i.G, 12*Y) : 0)) / 12 };
 }
-const periodValue = (s, Y, paid) => { const r = calc(s, state.rent); return Y === 1 ? r.inc : r.total(Y, paid); };
+const periodValue = (s, Y) => calc(s, state.rent).total(Y, state.grace);
 
 // ---------- formatting ----------
 const EUR = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
@@ -373,7 +379,8 @@ function cleanScenario(x) {
   // ids arrive from shared links: allow only safe characters, they go into HTML attributes
   const s = { id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), opt: x.opt, name: String(x.name || '').slice(0, 100),
            notes: String(x.notes || '').slice(0, 2000), in: inp };
-  if (x.opt === 'B') { s.sfm = x.sfm === true; s.ramp = Object.hasOwn(RAMP, x.ramp) ? x.ramp : 'slow'; } // sfm: fixed rent shown per month; stored yearly
+  s.ramp = Object.hasOwn(RAMP, x.ramp) ? x.ramp : 'slow';
+  if (x.opt === 'B') s.sfm = x.sfm === true; // sfm: fixed rent shown per month; stored yearly
   return s;
 }
 // Switch the draft's type. The other type's inputs are kept until the editor closes; villa value carries over.
@@ -382,7 +389,8 @@ function switchType(opt) {
   state.alt[s.opt] = { in: s.in, sfm: s.sfm, ramp: s.ramp };
   const prev = state.alt[opt], fresh = cleanScenario({ opt, in: {} });
   s.opt = opt; s.in = prev ? prev.in : fresh.in; s.in.V = state.alt[s.opt === 'A' ? 'B' : 'A'].in.V;
-  delete s.sfm; delete s.ramp; if (opt === 'B') { s.sfm = prev ? prev.sfm : false; s.ramp = prev ? prev.ramp : 'slow'; }
+  delete s.sfm; if (opt === 'B') s.sfm = prev ? prev.sfm : false;
+  if (prev) s.ramp = prev.ramp;
 }
 const num = (v, d) => v !== null && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : d;
 const toB64 = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -412,8 +420,8 @@ function load() {
   if (!state.list) { // first visit: three scenarios to start from
     state.list = [
       cleanScenario({ opt:'A', name:'Keep the villa · 50% revenue share', in:{ mech:'share', Ps:.5 } }),
-      cleanScenario({ opt:'B', name:'Investor offer · with grace period', in:{} }),
-      cleanScenario({ opt:'B', name:'Investor offer · 2026/12 plan, no grace period', ramp:'plan', in:{ G:0 } })
+      cleanScenario({ opt:'B', name:'Investor offer · slow ramp-up', in:{} }),
+      cleanScenario({ opt:'B', name:'Investor offer · 2026/12 ramp-up', ramp:'plan', in:{} })
     ];
   }
 }
@@ -426,7 +434,7 @@ function copyLink() {
 }
 
 // ---------- state & views ----------
-// grace: the Dashboard's "Include rent grace period" switch; off = the current rent continues in those months
+// grace: the Dashboard's "Include rent grace period" switch; on = no income in the offer's grace months
 const state = { rent: DEF_RENT, list: [], view: 'dash', open: null, grace: false, per: 10, draft: null, editId: null, orig: null, alt: {} };
 const app = document.getElementById('app');
 const isDirty = () => state.view === 'edit' && (state.editId === null || JSON.stringify(state.draft) !== state.orig);
@@ -446,8 +454,8 @@ function renderDash() {
     return `<tr class="row${open ? ' open' : ''}" data-row="${esc(s.id)}">
       <td class="nm l"><button type="button" class="rowbtn" data-row="${esc(s.id)}" aria-expanded="${open}"><span class="caret" aria-hidden="true">▸</span>${esc(nameOf(s))}</button></td>
       <td class="l">${OPT[s.opt]}</td><td class="terms">${terms(s, r)}</td>
-      <td>${eur(r.inc)}</td><td>${deltaShort(r.inc, rent)}</td>
-      ${[3,5,10].map(Y => `<td>${eur(r.total(Y, !state.grace))}</td>`).join('')}</tr>
+      <td>${eur(r.total(1, state.grace))}</td><td>${deltaShort(r.total(1, state.grace), rent)}</td>
+      ${[3,5,10].map(Y => `<td>${eur(r.total(Y, state.grace))}</td>`).join('')}</tr>
       ${open ? `<tr class="detail"><td colspan="8">${detailHTML(s, r)}</td></tr>` : ''}`;
   }).join('');
   app.innerHTML = `
@@ -459,7 +467,7 @@ function renderDash() {
     </div>
     <div class="card" style="padding:4px 6px">
       <table class="cmp">
-        <thead>${hasB ? `<tr><th colspan="5" style="border-bottom:none"></th><th colspan="3" class="grp">${state.grace ? 'Grace period: no rent' : 'Grace period: current rent continues'}</th></tr>` : ''}<tr><th>Scenario</th><th>Option</th><th class="l">Key terms</th><th>Full year</th><th>vs current</th><th>3 years</th><th>5 years</th><th>10 years</th></tr></thead>
+        <thead>${hasB ? `<tr><th colspan="3" style="border-bottom:none"></th><th colspan="5" class="grp">${state.grace ? 'With rent grace period' : 'Without rent grace period'}</th></tr>` : ''}<tr><th>Scenario</th><th>Option</th><th class="l">Key terms</th><th>Year 1</th><th>vs current</th><th>3 years</th><th>5 years</th><th>10 years</th></tr></thead>
         <tbody>${rows}
           <tr class="yard"><td class="l" style="padding-left:26px">Current rent</td><td></td><td></td><td>${eur(rent)}</td><td></td>
           ${[3,5,10].map(Y => `<td>${eur(rent*Y)}</td>`).join('')}</tr>
@@ -469,14 +477,14 @@ function renderDash() {
     <div class="bar" style="margin-top:28px">
       <h2>Compare totals</h2>
       <div class="group">
-        <div class="seg" role="group" aria-label="Period">${[[1,'Full year'],[3,'3 years'],[5,'5 years'],[10,'10 years']].map(([Y,l]) =>
+        <div class="seg" role="group" aria-label="Period">${[[1,'Year 1'],[3,'3 years'],[5,'5 years'],[10,'10 years']].map(([Y,l]) =>
           `<button data-per="${Y}" aria-pressed="${state.per === Y}">${l}</button>`).join('')}</div>
       </div>
     </div>
     <div class="card">${barsHTML()}</div>`;
 }
 
-const GRACE_TIP = 'Share of the Castello only: the operator pays no rent in the first months. On: the villa earns nothing in those months. Off: it keeps its current rent. Applies to the 3, 5 and 10-year totals and the chart.';
+const GRACE_TIP = 'Share of the Castello only. The investor offer gives the operator its first months after opening without rent (6 by default). On: the villa earns nothing in those months. Off: rent is paid from day 1. Applies to the Year 1, 3, 5 and 10-year figures and the chart.';
 const newButtons = () => `<button class="btn primary" data-new="B">+ Add scenario</button>`;
 
 // Short verdict on years 1-5, e.g. "Tight in years 1–3"
@@ -532,7 +540,7 @@ function openDocs() {
 function detailHTML(s, r) {
   const i = s.in, f = FIELDS[s.opt].filter(f => f.tier === 'key');
   const items = f.map(x => `<div><span>${x.l}</span>${fmtField(x, i[x.k], s)}</div>`);
-  if (s.opt === 'A') items.push(`<div><span>Rent type</span>${MECH[i.mech].n}</div>`);
+  if (s.opt === 'A') items.push(`<div><span>Rent type</span>${MECH[i.mech].n}</div>`, `<div><span>Ramp-up</span>${RAMP[s.ramp].n}</div>`);
   else {
     const a = afford(r);
     items.push(`<div><span>Castello’s share</span>${pct(r.O)}</div>`,
@@ -547,7 +555,7 @@ function detailHTML(s, r) {
 
 function barsHTML() {
   const Y = state.per, base = state.rent * Y;
-  const vals = state.list.map(s => ({ n: nameOf(s), v: periodValue(s, Y, !state.grace) }));
+  const vals = state.list.map(s => ({ n: nameOf(s), v: periodValue(s, Y) }));
   const max = Math.max(base, ...vals.map(x => x.v)) || 1;
   const ref = `<span class="refline" style="left:${base/max*100}%"></span>`;
   return `<div class="bars num">${vals.map(x => `<div>${esc(x.n)}</div><div class="track"><div class="fill" style="width:${x.v/max*100}%"></div>${ref}</div><div>${eur(x.v)}</div>`).join('')}
@@ -628,8 +636,11 @@ function updateEdit() {
   document.querySelectorAll('[data-own]').forEach(el => el.hidden = i[el.dataset.own] !== DEF[s.opt][el.dataset.own]);
   const tip = (l, t) => `<button type="button" class="i" aria-label="About ${l}: ${t}" data-tip="${t}">i</button>`;
   const incCard = `<div class="stat"><div class="k">Yearly income</div><div class="v">${eur(r.inc)}</div><div class="s">${delta(r.inc, rent)}</div></div>`;
-  const cols = '<tr><th class="l"></th><th>3 years</th><th>5 years</th><th>10 years</th></tr>';
-  const row = (l, fn, cls = '') => `<tr class="${cls}"><td class="l">${l}</td>${[3,5,10].map(Y => `<td>${eur(fn(Y))}</td>`).join('')}</tr>`;
+  const cols = '<tr><th class="l"></th><th>Year 1</th><th>3 years</th><th>5 years</th><th>10 years</th></tr>';
+  const row = (l, fn, cls = '') => `<tr class="${cls}"><td class="l">${l}</td>${[1,3,5,10].map(Y => `<td>${eur(fn(Y))}</td>`).join('')}</tr>`;
+  const rampSel = (label, t) => `<div class="lab"><label for="ramp" class="small">${label}</label>
+        <select id="ramp" style="margin-left:auto;margin-right:8px">${Object.entries(RAMP).map(([k, v]) =>
+          `<option value="${k}" ${s.ramp === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>${tip('the ramp-up options', t)}</div>`;
   const yard = row('Current rent', Y => rent*Y, 'yard');
   if (s.opt === 'A') {
     const used = USES[i.mech];
@@ -637,7 +648,7 @@ function updateEdit() {
     const range = FIELDS.A[0].chips.map(x => `<span${x === i.Pv ? ' class="cur"' : ''}>${kEur(x)}</span><span${x === i.Pv ? ' class="cur"' : ''}>${eur(MECH[i.mech].f({ ...i, Pv: x }))} a year</span>`).join('');
     document.getElementById('res').innerHTML = `<div class="stats">${incCard}
         <div class="stat"><div class="k">If villa revenue is ${tip('villa revenue', 'Villa revenue is our assumption: there is no rental data yet. These are the values we test.')}</div><div class="range">${range}</div></div></div>
-      <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row('This scenario', r.total)}${yard}</table></div>
+      <div class="card" style="padding:8px 16px">${rampSel('Villa revenue ramp-up', RAMP_TIP_A)}<table>${cols}${row('This scenario', r.total)}${yard}</table></div>
       <div class="card"><h3>How each rent type pays as villa revenue changes</h3>${chartA(i, rent)}</div>`;
     return fitRes();
   }
@@ -651,11 +662,9 @@ function updateEdit() {
       <button type="button" class="stat" data-act="aff" aria-expanded="${!!state.affOpen}" aria-controls="aff"><div class="k">Rent affordability</div>
         <div class="v sm ${a.ok ? '' : 'warn'}">${a.ok ? '✓ Likely yes' : '⚠ ' + a.t.replace(/, fine/, '<br><span style="font-weight:400">Fine') + (a.t.includes(', fine') ? '</span>' : '')}</div></button>
     </div>
-    <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row(`Grace period: no rent ${tip('the rent grace period', `First ${g}: the operator pays no rent and the villa earns nothing.`)}`, Y => r.total(Y, false))}${row(`Grace period: current rent ${tip('current rent in the grace period', `First ${g}: the villa keeps earning its current rent.`)}`, Y => r.total(Y, true))}${yard}</table></div>
+    <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row(`With grace period ${tip('the rent grace period', `First ${g}: the operator pays no rent and the villa earns nothing.`)}`, Y => r.total(Y, true))}${row('Without grace period', Y => r.total(Y, false))}${yard}</table></div>
     <details id="aff" ${state.affOpen ? 'open' : ''}><summary>Rent affordability, year by year</summary>
-      <div class="lab"><label for="ramp" class="small">Hotel profit ramp-up</label>
-        <select id="ramp" style="margin-left:auto;margin-right:8px">${Object.entries(RAMP).map(([k, v]) =>
-          `<option value="${k}" ${s.ramp === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>${tip('the ramp-up options', RAMP_TIP)}</div>
+      ${rampSel('Hotel profit ramp-up', RAMP_TIP)}
       <table class="small" style="margin-top:8px"><tr><th class="l"></th>${r.years.map((_, y) => `<th>Year ${y+1}</th>`).join('')}</tr>
         <tr><td class="l" style="white-space:nowrap">Affordable</td>${r.years.map(x => `<td>${eur(x.max)}</td>`).join('')}</tr>
         <tr><td class="l" style="white-space:nowrap">Rent due</td>${r.years.map(x => `<td>${eur(x.due)}</td>`).join('')}</tr>
@@ -802,8 +811,11 @@ function toast(msg) { const el = document.getElementById('toast'); el.textConten
   const near = (a, b, msg) => console.assert(Math.abs(a - b) < 3, msg, a, b);
   const b = calc(cleanScenario({ opt:'B', in:{} }), 21600);
   near(b.O * 1e4, 984, 'B share 9.84%'); near(b.inc, 23607, 'B full year');
-  near(b.total(3, false), 59016, 'B 3y no rent'); near(b.total(3, true), 69816, 'B 3y rent continues');
-  near(b.total(10, false), 224262, 'B 10y'); near(b.maxS, 391234, 'B rent ceiling'); near(b.needS, 219600, 'B rent needed');
+  near(b.total(3, true), 59016, 'B 3y with grace'); near(b.total(3, false), 70820, 'B 3y without grace');
+  near(b.total(10, true), 224262, 'B 10y'); near(b.total(1, true), 11803, 'B year 1 with grace');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'share' } }), 0).total(5), 78000, 'A slow ramp-up 5y');
+  near(calc(cleanScenario({ opt:'A', in:{} }), 0).total(5), 105000, 'A floor in ramp-up');
+  console.assert(calc(cleanScenario({ opt:'B', in:{ X:0 } }), 0).ok, 'safety ratio 0 means no check'); near(b.maxS, 391234, 'B rent ceiling'); near(b.needS, 219600, 'B rent needed');
   console.assert(b.years.map(x => x.ok).join() === 'false,false,false,true,true' && b.years[0].due === 120000, 'slow ramp-up years');
   console.assert(calc(cleanScenario({ opt:'B', ramp:'plan', in:{} }), 21600).ok && cleanScenario({ opt:'B', ramp:'x', in:{} }).ramp === 'slow', 'plan ramp-up');
   const a = k => calc(cleanScenario({ opt:'A', in:{ mech:k } }), 21600).inc;
