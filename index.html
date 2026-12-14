@@ -371,7 +371,7 @@ function cleanScenario(x) {
            : (v !== null && v !== '' && Number.isFinite(+v) ? Math.max(0, +v) : d[k]);
   }
   // ids arrive from shared links: allow only safe characters, they go into HTML attributes
-  const s = { id: /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), opt: x.opt, name: String(x.name || '').slice(0, 100),
+  const s = { id: typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), opt: x.opt, name: String(x.name || '').slice(0, 100),
            notes: String(x.notes || '').slice(0, 2000), in: inp };
   if (x.opt === 'B') { s.sfm = x.sfm === true; s.ramp = Object.hasOwn(RAMP, x.ramp) ? x.ramp : 'slow'; } // sfm: fixed rent shown per month; stored yearly
   return s;
@@ -817,6 +817,7 @@ function toast(msg) { const el = document.getElementById('toast'); el.textConten
   console.assert(Object.values(USES).every(u => u.every(k => k in DEF.A)), 'rent-type field map');
   console.assert(parseIn('1,150,000') === 1150000 && parseIn(' 2 500 ') === 2500 && Number.isNaN(parseIn('')) && Number.isNaN(parseIn('12a')) && fmtIn(1150000) === '1,150,000', 'amount parsing');
   console.assert(cleanScenario({ opt:'A', id:'"><img src=x onerror=alert(1)>', in:{ mech:'constructor' } }).id.indexOf('<') < 0 && cleanScenario({ opt:'A', in:{ mech:'constructor' } }).in.mech === DEF.A.mech && cleanScenario({ opt:'B', ramp:'__proto__', in:{} }).ramp === 'slow', 'shared-link validation');
+  console.assert(cleanScenario({ opt:'A', in:{} }).id && cleanScenario({ opt:'A', in:{} }).id !== 'undefined', 'new scenario gets an id');
   window.__selfCheckRan = true;
 })();
 
