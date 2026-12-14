@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Villa income: what-if calculator</title>
+<meta name="description" content="Compare income options for the villa once the Castello hotel opens.">
+<style>
+  :root { --ink:#1d2433; --mid:#5f6878; --line:#e3e5e9; --soft:#f5f6f8; --accent:#0f766e; --warn:#b45309; --r:10px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 28px; }
+  header { border-bottom:1px solid var(--line); padding:16px 0; }
+  header .wrap { display:flex; gap:20px; align-items:center; justify-content:space-between; }
+  h1 { font-size:19px; margin:0; letter-spacing:-.01em; }
+  h2 { font-size:17px; margin:0; }
+  h3 { font-size:14px; margin:0 0 8px; color:var(--mid); font-weight:600; }
+  .muted { color:var(--mid); } .small { font-size:13px; }
+  .num, table { font-variant-numeric:tabular-nums; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .btn { min-height:38px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; transition:background .15s, transform .05s; }
+  .btn:hover { background:var(--soft); } .btn:active { transform:translateY(1px); }
+  .btn.primary { background:var(--ink); border-color:var(--ink); color:#fff; } .btn.primary:hover { background:#2e3850; }
+  .btn.danger { color:#b42318; }
+  .link { background:none; border:none; padding:4px 0; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .link:hover { text-decoration-thickness:2px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { border:none; background:#fff; padding:6px 12px; font-size:13px; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+  .seg.big button { padding:10px 20px; font-size:15px; font-weight:600; }
+  .seg.big { border-color:var(--ink); }
+  .seg.sm button { padding:3px 10px; font-size:12px; }
+  .typebar { display:flex; align-items:center; gap:12px; margin-top:14px; }
+  .tg { display:inline-flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; }
+  .tg input { appearance:none; width:34px; height:20px; border-radius:99px; background:#c9ced6; position:relative; margin:0; cursor:pointer; transition:background .15s; }
+  .tg input::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
+  .tg input:checked { background:var(--accent); } .tg input:checked::after { left:16px; }
+  .field.off { opacity:.5; } .field .offnote { display:none; font-size:12px; color:var(--mid); margin-top:3px; } .field.off .offnote { display:block; }
+  .lab .seg { margin-left:auto; margin-right:8px; }
+  .hgroup { border-top:1px solid var(--line); padding-top:12px; margin-top:4px; }
+  .rent-set { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .inp { display:flex; align-items:center; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .inp:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px #0f766e22; }
+  .inp input { border:none; outline:none; font:inherit; padding:8px 10px; width:100%; min-width:0; background:none; font-variant-numeric:tabular-nums; }
+  .inp .u { color:var(--mid); padding:0 10px; font-size:14px; white-space:nowrap; }
+  .inp .u:first-child { padding-right:0; } .inp .u:last-child { padding-left:0; }
+  .rent-set .inp { width:150px; }
+  .i { position:relative; display:inline-grid; place-items:center; width:17px; height:17px; border:1px solid #b6bcc6; border-radius:50%; font-size:11px; color:var(--mid); background:#fff; padding:0; font-weight:500; vertical-align:1px; }
+  .i:hover::after, .i:focus::after { content:attr(data-tip); position:absolute; z-index:5; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:260px; padding:8px 10px; background:var(--ink); color:#fff; border-radius:6px; font-size:13px; line-height:1.4; text-align:left; font-weight:400; }
+  main.wrap { padding-top:28px; padding-bottom:110px; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+  .bar .group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .card { border:1px solid var(--line); border-radius:var(--r); padding:18px; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:right; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child, th.l, td.l { text-align:left; }
+  th { font-size:12px; color:var(--mid); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  .cmp tr.row { cursor:pointer; } .cmp tr.row:hover td { background:var(--soft); }
+  .cmp tr.row.open td { background:var(--soft); border-bottom-color:transparent; }
+  .caret { display:inline-block; width:14px; color:var(--mid); transition:transform .15s; }
+  tr.open .caret { transform:rotate(90deg); }
+  .cmp td.nm { font-weight:600; white-space:normal; min-width:220px; }
+  .cmp td.terms { white-space:normal; color:var(--mid); font-size:13px; text-align:left; }
+  tr.yard td { color:var(--mid); border-bottom:none; }
+  tr.detail td { background:var(--soft); text-align:left; padding:4px 12px 18px 38px; white-space:normal; }
+  .dgrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 24px; font-size:13px; margin:4px 0 12px; }
+  .dgrid div span { color:var(--mid); display:block; }
+  .actions { display:flex; gap:8px; }
+  .delta { display:inline-block; font-size:12px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .warn { color:var(--warn); }
+  .bars { display:grid; grid-template-columns:240px 1fr 100px; gap:8px 12px; align-items:center; font-size:13px; }
+  .track { position:relative; height:20px; }
+  .fill { height:100%; background:#8b95a5; border-radius:3px; }
+  .fill.base { background:none; border:2px dashed var(--ink); }
+  .refline { position:absolute; top:-5px; bottom:-5px; border-left:1px dashed var(--ink); }
+  .empty { text-align:center; padding:48px 20px; }
+  /* editor */
+  .tag { display:inline-block; font-size:12px; padding:2px 9px; background:var(--soft); border-radius:5px; color:var(--mid); }
+  .title { font-family:inherit; font-size:22px; font-weight:700; line-height:1.3; border:1px solid transparent; border-radius:8px; padding:4px 8px; margin:6px 0 2px -9px; width:100%; color:var(--ink); }
+  .title:hover { border-color:var(--line); } .title:focus { outline:none; border-color:var(--accent); }
+  .editor { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:32px; align-items:start; margin-top:18px; }
+  .field { margin-bottom:14px; }
+  .lab, .legend { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600; margin-bottom:5px; }
+  .chips { margin-top:6px; display:flex; gap:6px; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:99px; padding:3px 11px; font-size:13px; }
+  .chip:hover { background:var(--soft); } .chip[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
+  fieldset { border:none; padding:0; margin:0 0 14px; }
+  .radio { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin-bottom:6px; cursor:pointer; }
+  .radio:hover { background:var(--soft); } .radio:has(input:checked) { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .radio input { margin-top:4px; accent-color:var(--ink); }
+  .radio small { display:block; color:var(--mid); font-size:13px; }
+  .sw { flex:none; width:14px; height:4px; border-radius:2px; margin-top:10px; }
+  details { border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:12px; }
+  summary { cursor:pointer; font-weight:600; font-size:14px; }
+  details[open] summary { margin-bottom:12px; }
+  details p { margin:0 0 12px; font-size:13px; }
+  textarea { width:100%; font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px #0f766e22; }
+  .res { position:sticky; top:16px; display:grid; gap:16px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat { border:1px solid var(--line); border-radius:var(--r); padding:10px 16px; background:#fff; text-align:left; font:inherit; color:inherit; }
+  button.stat { cursor:pointer; } button.stat:hover { border-color:var(--ink); }
+  .stat .k { font-size:13px; color:var(--mid); display:flex; align-items:center; gap:6px; }
+  .stat .v { font-size:24px; font-weight:700; letter-spacing:-.02em; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .stat .s { font-size:13px; margin-top:2px; }
+  .stat .v.sm { font-size:17px; line-height:1.3; }
+  .res .stats ~ .card td.l { white-space:nowrap; } .res .stats ~ .card td, .res .stats ~ .card th { padding-top:8px; padding-bottom:8px; }
+  .res details { margin:0; background:#fff; border-radius:var(--r); padding:12px 16px; }
+  .big { font-size:34px; font-weight:700; letter-spacing:-.02em; margin-right:8px; }
+  .res table { margin-top:14px; } .res td:first-child { white-space:normal; }
+  .alert { border-left:3px solid var(--warn); background:#fffbeb; padding:8px 12px; border-radius:4px; font-size:13px; margin-top:12px; }
+  .savebar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 0; z-index:4; }
+  .savebar .wrap { display:flex; justify-content:flex-end; align-items:center; gap:10px; }
+  .savebar .state { margin-right:auto; font-size:13px; color:var(--mid); }
+  .savebar .state.dirty { color:var(--warn); }
+  dialog { border:none; border-radius:12px; padding:24px; max-width:420px; box-shadow:0 20px 60px #0003; }
+  dialog::backdrop { background:#1d243366; }
+  #docs { max-width:760px; width:calc(100% - 48px); max-height:85vh; padding:0; }
+  #docs .body { padding:24px 28px; } #docs h3 { margin:22px 0 6px; } #docs p, #docs li { font-size:14px; line-height:1.55; margin:0 0 8px; }
+  #docs table { font-size:13px; margin:6px 0 4px; } #docs td.l, #docs th.l { text-align:left; white-space:normal; }
+  #docs .top .group { display:flex; gap:12px; align-items:center; }
+  #docs details, #docs li { scroll-margin-top:80px; }
+  #docs details { border:none; border-top:1px solid var(--line); border-radius:0; padding:12px 0; margin:0; }
+  #docs summary { font-size:16px; } #docs h4 { margin:16px 0 4px; font-size:14px; }
+  #docs ul ul { margin-top:6px; } #docs td, #docs th { vertical-align:top; padding:8px 10px; white-space:normal; }
+  #docs-defaults table { table-layout:fixed; } #docs-defaults th:nth-child(1) { width:24%; } #docs-defaults th:nth-child(2) { width:17%; } #docs-defaults th:nth-child(3) { width:18%; }
+  #docs tr.own td { background:#fff7ed; }
+  .toc { background:var(--soft); border-radius:8px; padding:12px 16px; margin:12px 0 16px; font-size:14px; } .toc ol { margin:6px 0 0; padding-left:20px; columns:2; } .toc a { color:var(--accent); }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:99px; background:#fde7cf; color:#9a3412; white-space:nowrap; }
+  .tag.fact { background:#dcfce7; color:#166534; } .tag.plan { background:#dbeafe; color:#1e40af; } .tag.mkt { background:#e5e7eb; color:#374151; }
+  #docs .top { position:sticky; top:0; background:#fff; display:flex; justify-content:space-between; align-items:center; padding:16px 28px; border-bottom:1px solid var(--line); }
+  select { border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:inherit; font-size:13px; background:#fff; color:var(--ink); cursor:pointer; } select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px #0f766e22; }
+  dialog h2 { margin-bottom:8px; } dialog .actions { justify-content:flex-end; margin-top:20px; }
+  #toast { position:fixed; right:24px; top:76px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:10; }
+  #toast.show { opacity:1; }
+  footer { border-top:1px solid var(--line); padding:16px 0 24px; font-size:12px; color:var(--mid); }
+  [hidden] { display:none !important; }
+  .rowbtn { background:none; border:none; padding:0; font:inherit; font-weight:600; text-align:left; color:inherit; }
+  .cmp th.grp { text-align:center; text-transform:none; letter-spacing:0; font-weight:500; border-bottom:none; padding-bottom:0; }
+  .inp:has(input[aria-invalid="true"]) { border-color:#b42318; box-shadow:0 0 0 3px #b4231822; }
+  .err { color:#b42318; font-size:12px; margin-top:3px; }
+  .lab .tag { margin-left:8px; font-weight:600; } .lab label { margin-right:auto; }
+  .range { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:14px; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .range .cur { font-weight:700; }
+  #linkdlg input { width:100%; font:inherit; font-size:13px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin:8px 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Villa income: what-if calculator</h1>
+      <div class="muted small">Compare options for the villa once the hotel opens. What-if figures, not forecasts.</div>
+    </div>
+    <div class="rent-set">
+      <label for="rent">Current rent</label>
+      <div class="inp"><span class="u">€</span><input id="rent" type="text" inputmode="decimal" data-amt><span class="u">a year</span></div>
+      <button type="button" class="i" aria-label="About current rent: What the villa earns today. Every result is compared with it." data-tip="What the villa earns today. Every result is compared with it.">i</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer><div class="wrap">Gross income before tax, legal costs and loans. Scenarios are saved in this browser only: use “Copy link” to keep a backup or to share.</div></footer>
+
+<dialog id="leave">
+  <form method="dialog">
+    <h2 id="leave-title">Save changes?</h2>
+    <p class="muted small" id="leave-text"></p>
+    <div class="actions">
+      <button class="btn" value="stay">Keep editing</button>
+      <button class="btn danger" value="discard">Discard</button>
+      <button class="btn primary" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="docs" aria-labelledby="docs-title">
+  <div class="top"><h2 id="docs-title" style="margin:0">How it works</h2>
+    <div class="group"><button type="button" class="link small" data-docs="open">Expand all</button><button type="button" class="link small" data-docs="close">Collapse all</button>
+    <form method="dialog"><button class="btn">Close</button></form></div></div>
+  <div class="body">
+    <p>This tool compares two ways forward for the villa once the Castello hotel opens, against the rent the villa earns today. All figures are what-ifs before tax and costs, not forecasts.</p>
+    <p class="small"><b>Who is who:</b> <b>Castello</b> = the building next to the villa, becoming a hotel. <b>Investor</b> = buys and renovates the Castello. <b>Operator</b> = runs the hotel and pays rent.</p>
+    <nav class="toc" aria-label="Contents"><b>Contents</b>
+      <ol><li><a href="#d-use">Using the tool</a></li><li><a href="#d-a">Keep the villa</a></li><li><a href="#d-b">Share of the Castello</a></li>
+        <li><a href="#d-ramp">Hotel profit ramp-up</a></li><li><a href="#d-assume">Where the numbers come from</a></li><li><a href="#d-defaults">Default values</a></li><li><a href="#d-out">What is not included</a></li></ol></nav>
+
+    <details id="d-use" open><summary>Using the tool</summary>
+      <ul>
+        <li><b>Dashboard:</b> every saved scenario in one table, with a chart for a full year, 3, 5 or 10 years. Click a row to see its details.</li>
+        <li><b>Add or edit a scenario:</b> pick the scenario type at the top and change any input. Results update as you type. Save keeps the scenario in this browser.</li>
+        <li><b>Copy link:</b> copies a link holding all your scenarios and the current rent. Whoever opens it gets them added to their own list.</li>
+        <li><b>Include rent grace period</b> (Share of the Castello only): On: the villa earns nothing in the first months, when the operator pays no rent. Off: the villa keeps its current rent in those months.</li>
+      </ul></details>
+
+    <details id="d-a"><summary>Keep the villa</summary>
+      <p>The villa stays yours and is rented to the operator, who lets it to hotel guests. <b>Villa revenue</b> is what the operator earns from the villa in a year. The <b>rent type</b> decides how much of it reaches you. There are four rent types:</p>
+      <ul id="d-types">
+        <li><b>Revenue share:</b> you get a fixed share of villa revenue. <span class="muted">Example at defaults: 50% × €60,000 = €30,000.</span></li>
+        <li><b>Fixed rent:</b> you get a set % of the villa’s value each year, however the villa does. <span class="muted">6.5% × €330,000 = €21,450.</span></li>
+        <li><b>Share with floor and cap:</b> a revenue share, but never less than a floor and never more than a cap. The floor protects you in a bad year; the cap protects the operator in a very good one. <span class="muted">50% of revenue, but at least 5% of villa value (€16,500) and at most 25% (€82,500). At default revenue (€30,000 share) neither limit applies.</span></li>
+        <li><b>Minimum plus bonus:</b> a guaranteed minimum, plus a share of revenue above a threshold. <span class="muted">€16,500, plus 20% of revenue above €33,000.</span></li>
+      </ul></details>
+
+    <details id="d-b"><summary>Share of the Castello</summary>
+      <p>The villa is exchanged for a share of the whole Castello. The hotel operator pays rent to the Castello owners, and you receive your share of it.</p>
+      <ul>
+        <li><b>Castello’s share</b> (your share of the Castello) = villa value ÷ (villa value + Castello price + investor’s renovation spend). The operator’s part of the renovation buys no share, so it is left out.</li>
+        <li><b>Yearly income</b> = your share × the rent the operator pays. That rent is a fixed amount, plus an optional % of hotel turnover.</li>
+        <li><b>Rent grace period:</b> the operator pays no rent in the first months after opening. The 3, 5 and 10-year totals take these months off.</li>
+        <li><b>Compared to current:</b> the rent, or the share, you would need to earn today’s rent in a full year.</li>
+        <li><b>Rent affordability:</b> checks the hotel makes enough profit to pay the rent. If the check fails, your income still shows the full rent. Treat it as a warning that the operator may struggle to pay.
+          <ul><li>Hotel turnover (all money the hotel takes in) = rooms × 365 × occupancy (share of nights sold) × room rate × (1 + other revenue, such as events).</li>
+            <li>Hotel profit = margin (the part of turnover left as profit before rent) × turnover.</li>
+            <li>The hotel can afford a rent up to profit ÷ safety ratio. A safety ratio of 1.4 means profit should be at least 1.4 times the rent.</li>
+            <li>For years 1–5 the profit is reduced by the ramp-up, and compared with the rent due that year.</li></ul></li>
+      </ul></details>
+
+    <details id="d-ramp"><summary>Hotel profit ramp-up</summary>
+      <p>A new hotel needs a few years to fill its rooms, so its profit starts low and grows to a normal year. The ramp-up is that growth, shown as a % of a normal year’s profit. It only affects the rent affordability check, never your income. Two curves to choose from:</p>
+      <ul>
+        <li><b>Slow ramp-up</b> (default): 0%, 20%, 55%, 85%, then 100% in years 1–5. <span class="tag">Our assumption</span> Chosen because the safer view should lead when deciding whether to give up the villa.</li>
+        <li><b>2026/12 plan:</b> 62%, 92%, then 100% from year 3. <span class="tag plan">Operator plan</span> Taken from the operator’s business plan (file dated 2026/12). Its figures assume an opening in January 2026, which has passed, so it is out of date and may be optimistic.</li>
+      </ul></details>
+
+    <details id="d-assume"><summary>Where the numbers come from</summary>
+      <p>Each default value has one of four sources. The default value tables below show the source of every input, and the reason behind each of our assumptions.</p>
+      <ul>
+        <li><span class="tag fact">Fact</span> From the current lease or the investor’s proposal of October 2026.</li>
+        <li><span class="tag plan">Operator plan</span> From the operator’s business plan (file dated 2026/12). This is a management plan, not actual results.</li>
+        <li><span class="tag mkt">Market</span> A market benchmark from public research, December 2026.</li>
+        <li><span class="tag">Our assumption</span> No source exists yet. We chose a value as a starting point for discussion. These are the numbers most worth challenging.</li>
+      </ul></details>
+
+    <details id="d-defaults"><summary>Default values</summary><div id="docs-defaults"></div></details>
+
+    <details id="d-out"><summary>What is not included</summary>
+      <ul><li>Tax, loans, legal costs and purchase costs. All figures are gross.</li>
+        <li>Yearly rent increases.</li>
+        <li>Whether the operator stays in business.</li>
+        <li>The 28 rooms in the operator’s plan may include the villas. If so, hotel profit, and so the rent the hotel can afford, may be overstated.</li></ul></details>
+  </div>
+</dialog>
+<dialog id="linkdlg" aria-labelledby="link-title">
+  <h2 id="link-title">Copy this link</h2>
+  <p class="muted small">This browser blocked automatic copying. The link holds all your scenarios.</p>
+  <input id="linkurl" readonly aria-label="Link to your scenarios">
+  <div class="small muted" id="link-msg">Select the link and press Ctrl+C (⌘C on a Mac).</div>
+  <form method="dialog" class="actions"><button type="button" class="btn primary" id="linkcopy">Copy</button><button class="btn">Close</button></form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+document.getElementById('docs').addEventListener('click', e => {
+  const b = e.target.closest('[data-docs]');
+  if (b) return document.querySelectorAll('#docs details').forEach(d => d.open = b.dataset.docs === 'open');
+  const a = e.target.closest('a[href^="#d-"]'); if (!a) return;
+  e.preventDefault(); const el = document.querySelector(a.getAttribute('href'));
+  const d = el.closest('details') || el; d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
+
+<script>
+const KEY = 'castello-villa-calc-v1', DEF_RENT = 21600;
+
+// ---------- model ----------
+const DEF = {
+  A: { Pv:60000, V:330000, mech:'cap', Ps:.5, Rp:.065, Fp:.05, Cp:.25, Tv:33000, Pa:.2 },
+  B: { V:330000, C:1150000, CR:1875000, Sf:240000, Tp:0, G:6, N:28, Occ:.5, ADR:245, Fb:.25, M:.35, X:1.4 }
+};
+const MECH = {
+  share: { n:'Revenue share', c:'#c2410c', f:i => i.Ps*i.Pv,
+           d:i => `${pct(i.Ps)} of villa revenue. The hotel pays running costs.` },
+  fixed: { n:'Fixed rent', c:'#2563eb', f:i => i.Rp*i.V,
+           d:i => `${pct(i.Rp)} of villa value a year (${eur(i.Rp*i.V)}), whatever the revenue.` },
+  cap:   { n:'Share with floor and cap', c:'#0f766e', f:i => Math.min(Math.max(i.Ps*i.Pv, i.Fp*i.V), i.Cp*i.V),
+           d:i => `${pct(i.Ps)} of revenue, never below ${eur(i.Fp*i.V)} or above ${eur(i.Cp*i.V)}.` },
+  bonus: { n:'Minimum plus bonus', c:'#a16207', f:i => i.Fp*i.V + i.Pa*Math.max(0, i.Pv - i.Tv),
+           d:i => `${eur(i.Fp*i.V)}, plus ${pct(i.Pa)} of revenue above ${eur(i.Tv)}.` }
+};
+const OPT = { A:'Keep the villa', B:'Share of the Castello' };
+// Option A inputs each rent type uses; the rest are greyed out in the editor
+const USES = { share:['Pv','Ps'], fixed:['V','Rp'], cap:['Pv','V','Ps','Fp','Cp'], bonus:['Pv','V','Fp','Tv','Pa'] };
+
+// u: input unit; tier: where the field sits in the editor
+const FIELDS = {
+  A: [
+    { k:'Pv', l:'Villa revenue a year', u:'€', tier:'key', chips:[30000,60000,100000], h:'What the hotel earns from renting the villa to its guests in a year.' },
+    { k:'V',  l:'Villa value', u:'€', tier:'key', h:'Sets the fixed rent, the floor and the cap.' },
+    { k:'Ps', l:'Your share of villa revenue', u:'%', tier:'more', h:'Used by “Revenue share” and “Share with floor and cap”.' },
+    { k:'Rp', l:'Fixed rent, % of villa value', u:'%', tier:'more' },
+    { k:'Fp', l:'Floor and minimum, % of villa value', u:'%', tier:'more', h:'The least you get in a year under “Share with floor and cap” and “Minimum plus bonus”.' },
+    { k:'Cp', l:'Cap, % of villa value', u:'%', tier:'more', h:'The most you get in a year under “Share with floor and cap”.' },
+    { k:'Tv', l:'Bonus starts above revenue of', u:'€', tier:'more' },
+    { k:'Pa', l:'Bonus share above that', u:'%', tier:'more' }
+  ],
+  B: [
+    { k:'V',  l:'Villa value', u:'€', tier:'key', h:'What the villa counts for when it joins the Castello. Sets your share.' },
+    { k:'C',  l:'Castello price', u:'€', tier:'key', h:'What the investor pays for the Castello.' },
+    { k:'CR', l:'Investor’s renovation spend', u:'€', tier:'key', h:'The investor’s part of the renovation. It adds to their share. The operator’s part buys no share and is not counted.' },
+    { k:'Sf', l:'Fixed rent from the operator', u:'€', tier:'key', h:'What the hotel operator pays the Castello owners.' },
+    { k:'Tp', l:'Extra rent, % of hotel turnover', u:'%', tier:'key', h:'Optional rent on top of the fixed rent, tied to the hotel’s sales.' },
+    { k:'N',   l:'Hotel rooms', u:'', tier:'hotel', h:'Rooms in the operator’s business plan. May include the villas.' },
+    { k:'Occ', l:'Occupancy', u:'%', tier:'hotel', h:'Share of room-nights sold in a year.' },
+    { k:'ADR', l:'Average room rate, net of VAT', u:'€', post:'a night', tier:'hotel' },
+    { k:'Fb',  l:'Other revenue on top of rooms', u:'%', tier:'hotel', h:'Events and commissions. The operator sells no food or drink itself.' },
+    { k:'M',   l:'Operating profit margin', u:'%', tier:'hotel', h:'Profit before rent, as a share of the hotel’s turnover.' },
+    { k:'X',   l:'Safety ratio', u:'×', tier:'hotel', h:'Hotel profit should be at least this many times the rent. 1.4 is the usual market minimum.' },
+    { k:'G',   l:'Rent grace period', u:'months', tier:'more', h:'Months after opening when the operator pays no rent.' }
+  ]
+};
+
+// Hotel profit in years 1-5 as a share of a full year. slow: the source doc's assumption; plan: the operator's business plan.
+const RAMP = { slow: { n:'Slow ramp-up', p:[0, .2, .55, .85, 1] }, plan: { n:'2026/12 plan', p:[.62, .92, 1, 1, 1] } };
+const RAMP_TIP = 'Hotel profit in years 1–5 as a share of a normal year. Slow ramp-up: 0, 20, 55, 85, 100% (the source doc’s assumption). 2026/12 plan: 62, 92, 100% (the operator’s business plan file of 2026/12). No rent is due in the rent grace period.';
+function calc(s, rent) {
+  const i = s.in;
+  if (s.opt === 'A') { const inc = MECH[i.mech].f(i); return { inc, total: Y => inc*Y }; }
+  const O = i.V / (i.V + i.C + i.CR) || 0;
+  const T = i.N * 365 * i.Occ * i.ADR * (1 + i.Fb);
+  const GOP = i.M * T, S = i.Sf + i.Tp * T, inc = O * S;
+  const maxS = i.X > 0 ? GOP / i.X : Infinity;
+  // Each of years 1-5: rent actually due that year (none in the grace months) vs what that year's profit allows
+  const years = RAMP[s.ramp || 'slow'].p.map((p, y) => {
+    const paid = 12 - Math.min(12, Math.max(0, i.G - 12*y)); // months of year y+1 after the grace period
+    const due = S * paid / 12, max = maxS * p;
+    return { due, max, ok: due <= max + 0.5 };
+  });
+  return { inc, O, T, GOP, S, maxS, years, ok: years.every(x => x.ok),
+    needS: O ? rent / O : Infinity, needO: S ? rent / S : Infinity,
+    // paid: the current rent keeps coming during the rent-free months
+    total: (Y, paid) => { const m = Math.min(i.G, 12*Y); return inc*(12*Y - m)/12 + (paid ? m*rent/12 : 0); } };
+}
+const periodValue = (s, Y, paid) => { const r = calc(s, state.rent); return Y === 1 ? r.inc : r.total(Y, paid); };
+
+// ---------- formatting ----------
+const EUR = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR', maximumFractionDigits:0 });
+const eur = v => Number.isFinite(v) ? EUR.format(Math.round(v)) : '—';
+const pct = (v, d = 2) => Number.isFinite(v) ? +(v*100).toFixed(d) + '%' : '—';
+const kEur = v => v >= 1e6 ? '€' + +(v/1e6).toFixed(2) + 'M' : v >= 1000 ? '€' + Math.round(v/1000) + 'k' : eur(v);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const delta = (v, base) => { if (!base) return ''; const d = Math.round((v/base - 1)*100); return `<span class="delta">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}% vs current rent</span>`; };
+const deltaShort = (v, base) => { if (!base) return '—'; const d = Math.round((v/base - 1)*100); return `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}%`; };
+// Amount inputs show thousands separators while not being typed in
+const fmtIn = v => Number.isFinite(v) ? v.toLocaleString('en-IE', { maximumFractionDigits: 2 }) : '';
+const parseIn = t => { const c = String(t).replace(/[,\s€]/g, ''); return c === '' ? NaN : Number(c); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function suggest(s) {
+  const i = s.in;
+  if (s.opt === 'A') return `Keep villa · ${MECH[i.mech].n.toLowerCase()} · ${kEur(i.Pv)}`;
+  const r = calc(s, state.rent);
+  return `Castello share · ${pct(r.O)} · rent ${kEur(r.S)}`;
+}
+const nameOf = s => s.name.trim() || suggest(s);
+function terms(s, r) {
+  if (s.opt === 'A') return `${MECH[s.in.mech].n} · revenue ${kEur(s.in.Pv)}${s.in.Pv === DEF.A.Pv ? ' <span class="tag">assumed</span>' : ''}`;
+  const a = afford(r);
+  return `Share ${pct(r.O)} · rent ${kEur(r.S)}${a.ok ? '' : ` · <span class="warn">⚠ ${a.short}</span>`}`;
+}
+
+// ---------- storage, validation, links ----------
+function cleanScenario(x) {
+  if (!x || (x.opt !== 'A' && x.opt !== 'B')) return null;
+  const d = DEF[x.opt], inp = {};
+  for (const k in d) {
+    const v = x.in && x.in[k];
+    inp[k] = k === 'mech' ? (Object.hasOwn(MECH, v) ? v : d[k])
+           : (v !== null && v !== '' && Number.isFinite(+v) ? Math.max(0, +v) : d[k]);
+  }
+  // ids arrive from shared links: allow only safe characters, they go into HTML attributes
+  const s = { id: /^[\w-]{1,40}$/.test(x.id) ? x.id : uid(), opt: x.opt, name: String(x.name || '').slice(0, 100),
+           notes: String(x.notes || '').slice(0, 2000), in: inp };
+  if (x.opt === 'B') { s.sfm = x.sfm === true; s.ramp = Object.hasOwn(RAMP, x.ramp) ? x.ramp : 'slow'; } // sfm: fixed rent shown per month; stored yearly
+  return s;
+}
+// Switch the draft's type. The other type's inputs are kept until the editor closes; villa value carries over.
+function switchType(opt) {
+  const s = state.draft; if (s.opt === opt) return;
+  state.alt[s.opt] = { in: s.in, sfm: s.sfm, ramp: s.ramp };
+  const prev = state.alt[opt], fresh = cleanScenario({ opt, in: {} });
+  s.opt = opt; s.in = prev ? prev.in : fresh.in; s.in.V = state.alt[s.opt === 'A' ? 'B' : 'A'].in.V;
+  delete s.sfm; delete s.ramp; if (opt === 'B') { s.sfm = prev ? prev.sfm : false; s.ramp = prev ? prev.ramp : 'slow'; }
+}
+const num = (v, d) => v !== null && v !== '' && Number.isFinite(+v) && +v >= 0 ? +v : d;
+const toB64 = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)));
+
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ rent: state.rent, list: state.list })); } catch { toast('Could not save in this browser. Use “Copy link” to keep your scenarios.'); } }
+
+function load() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  state.rent = num(saved && saved.rent, DEF_RENT);
+  state.list = saved && Array.isArray(saved.list) ? saved.list.map(cleanScenario).filter(Boolean) : null;
+  const m = location.hash.match(/^#s=([\w-]+)$/);
+  if (m) {
+    state.list = state.list || [];
+    try {
+      const L = JSON.parse(fromB64(m[1]));
+      state.rent = num(L.rent, state.rent);
+      const have = new Set(state.list.map(s => s.id));
+      const add = (Array.isArray(L.list) ? L.list : []).map(cleanScenario).filter(s => s && !have.has(s.id));
+      state.list.push(...add);
+      setTimeout(() => toast(add.length ? `Shared link opened: ${add.length} scenario${add.length > 1 ? 's' : ''} added.` : 'Shared link opened: you already have these scenarios.'), 300);
+    } catch { setTimeout(() => toast('This link could not be read.'), 300); }
+    history.replaceState(null, '', location.pathname + location.search);
+    persist();
+  }
+  if (!state.list) { // first visit: three scenarios to start from
+    state.list = [
+      cleanScenario({ opt:'A', name:'Keep the villa · 50% revenue share', in:{ mech:'share', Ps:.5 } }),
+      cleanScenario({ opt:'B', name:'Investor offer · with grace period', in:{} }),
+      cleanScenario({ opt:'B', name:'Investor offer · 2026/12 plan, no grace period', ramp:'plan', in:{ G:0 } })
+    ];
+  }
+}
+
+function copyLink() {
+  const url = location.href.split('#')[0] + '#s=' + toB64(JSON.stringify({ rent: state.rent, list: state.list }));
+  const fallback = () => { const d = document.getElementById('linkdlg'), f = document.getElementById('linkurl'); f.value = url; d.showModal(); f.select(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link copied. It holds all your scenarios.'), fallback);
+  else fallback();
+}
+
+// ---------- state & views ----------
+// grace: the Dashboard's "Include rent grace period" switch; off = the current rent continues in those months
+const state = { rent: DEF_RENT, list: [], view: 'dash', open: null, grace: false, per: 10, draft: null, editId: null, orig: null, alt: {} };
+const app = document.getElementById('app');
+const isDirty = () => state.view === 'edit' && (state.editId === null || JSON.stringify(state.draft) !== state.orig);
+
+function render() { state.view === 'dash' ? renderDash() : renderEdit(); }
+
+function renderDash() {
+  const rent = state.rent, list = state.list;
+  if (!list.length) {
+    app.innerHTML = `<div class="card empty"><h2>No scenarios yet</h2><p class="muted">Start one to see how much the villa could earn.</p>
+      <div class="actions" style="justify-content:center">${newButtons()}</div></div>`;
+    return;
+  }
+  const hasB = list.some(s => s.opt === 'B');
+  const rows = list.map(s => {
+    const r = calc(s, rent), open = state.open === s.id;
+    return `<tr class="row${open ? ' open' : ''}" data-row="${esc(s.id)}">
+      <td class="nm l"><button type="button" class="rowbtn" data-row="${esc(s.id)}" aria-expanded="${open}"><span class="caret" aria-hidden="true">▸</span>${esc(nameOf(s))}</button></td>
+      <td class="l">${OPT[s.opt]}</td><td class="terms">${terms(s, r)}</td>
+      <td>${eur(r.inc)}</td><td>${deltaShort(r.inc, rent)}</td>
+      ${[3,5,10].map(Y => `<td>${eur(r.total(Y, !state.grace))}</td>`).join('')}</tr>
+      ${open ? `<tr class="detail"><td colspan="8">${detailHTML(s, r)}</td></tr>` : ''}`;
+  }).join('');
+  app.innerHTML = `
+    <div class="bar">
+      <div class="group" style="gap:20px"><h2>Your scenarios</h2>
+        ${hasB ? `<label class="tg"><input type="checkbox" role="switch" id="grace" ${state.grace ? 'checked' : ''}>Include rent grace period</label>
+        <button type="button" class="i" aria-label="About the rent grace period: ${GRACE_TIP}" data-tip="${GRACE_TIP}">i</button>` : ''}</div>
+      <div class="group">${newButtons()}<button class="btn" data-act="link">Copy link</button><button class="btn" data-act="docs">How it works</button></div>
+    </div>
+    <div class="card" style="padding:4px 6px">
+      <table class="cmp">
+        <thead>${hasB ? `<tr><th colspan="5" style="border-bottom:none"></th><th colspan="3" class="grp">${state.grace ? 'Grace period: no rent' : 'Grace period: current rent continues'}</th></tr>` : ''}<tr><th>Scenario</th><th>Option</th><th class="l">Key terms</th><th>Full year</th><th>vs current</th><th>3 years</th><th>5 years</th><th>10 years</th></tr></thead>
+        <tbody>${rows}
+          <tr class="yard"><td class="l" style="padding-left:26px">Current rent</td><td></td><td></td><td>${eur(rent)}</td><td></td>
+          ${[3,5,10].map(Y => `<td>${eur(rent*Y)}</td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="bar" style="margin-top:28px">
+      <h2>Compare totals</h2>
+      <div class="group">
+        <div class="seg" role="group" aria-label="Period">${[[1,'Full year'],[3,'3 years'],[5,'5 years'],[10,'10 years']].map(([Y,l]) =>
+          `<button data-per="${Y}" aria-pressed="${state.per === Y}">${l}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card">${barsHTML()}</div>`;
+}
+
+const GRACE_TIP = 'Share of the Castello only: the operator pays no rent in the first months. On: the villa earns nothing in those months. Off: it keeps its current rent. Applies to the 3, 5 and 10-year totals and the chart.';
+const newButtons = () => `<button class="btn primary" data-new="B">+ Add scenario</button>`;
+
+// Short verdict on years 1-5, e.g. "Tight in years 1–3"
+function afford(r) {
+  if (r.ok) return { ok: true, t: 'Likely yes', short: 'Likely yes' };
+  if (!r.years[4].ok) return { ok: false, t: 'Maybe not, even once the hotel runs normally', short: 'Maybe not' };
+  const bad = r.years.map((x, y) => x.ok ? 0 : y + 1).filter(Boolean);
+  const span = bad.length === 1 ? `year ${bad[0]}` : `years ${bad[0]}–${bad[bad.length-1]}`;
+  return { ok: false, t: `Tight in ${span}, fine from year ${bad[bad.length-1] + 1}`, short: `Tight in ${span}` };
+}
+// Source and reason for each default; values themselves are read from DEF so they always match the calculator
+const SRC = {
+  rent: ['fact', 'The current lease: €1,800 a month.'],
+  V:  ['own', 'Our working value for the villa; €350,000 is the other value we test. Sets the fixed rent, floor and cap in Keep the villa, and your share in Share of the Castello.'],
+  Pv: ['own', 'No rental data for the villa yet. €60,000 is the middle of the range we test (€30,000 to €100,000; one click each in the editor). The operator’s room rates suggest €82,000 to €99,000, not checked.'],
+  Ps: ['own', 'The 50/50 split from the first draft of the deal framework.'],
+  Rp: ['own', 'Today’s rent is about 6.5% of villa value, so fixed rent starts close to today’s (€21,450 vs €21,600).'],
+  Fp: ['own', 'Starting number for discussion (€16,500). No offer exists yet.'],
+  Cp: ['own', 'Starting number for discussion (€82,500). No offer exists yet.'],
+  Tv: ['own', 'Starting number for discussion. No offer exists yet.'],
+  Pa: ['own', 'Starting number for discussion. No offer exists yet.'],
+  mech: ['own', 'A middle ground between a pure revenue share and a fixed rent. Any type can be picked.'],
+  C:  ['fact', 'Investor’s proposal: €1.05M to €1.15M. The top of the range is used, which gives a smaller share.'],
+  CR: ['fact', 'Investor’s proposal: €1.875M of the €2.5M renovation.'],
+  Sf: ['fact', 'Investor’s proposal.'],
+  Tp: ['own', 'Not in the investor’s proposal. We assume no turnover rent.'],
+  G:  ['fact', 'Investor’s proposal.'],
+  N:  ['plan', 'May include the villas.'],
+  Occ:['plan', 'About 50% a year; the hotel closes November to February.'],
+  ADR:['plan', 'About €245 a night, before VAT is added.'],
+  Fb: ['plan', 'Events and commissions; the plan shows 19% to 27%.'],
+  M:  ['plan', 'The plan’s normal year (2028). First year 26%; Italian benchmark about 43%.'],
+  X:  ['mkt', 'Hotel profit should be at least 1.4 times the rent. This is the usual healthy minimum for hotel leases.'],
+  ramp: ['own', 'The safer view should lead when deciding whether to give up the villa.']
+};
+const TAG = { fact:['fact', 'Fact'], plan:['plan', 'Operator plan'], mkt:['mkt', 'Market'], own:['', 'Our assumption'] };
+function openDocs() {
+  const fld = (opt, k) => FIELDS[opt].find(f => f.k === k);
+  const tr = (label, value, k) => { const [t, why] = SRC[k], [c, n] = TAG[t];
+    return `<tr class="${t === 'own' ? 'own' : ''}"><td class="l">${label}</td><td>${value}</td><td class="l"><span class="tag ${c}">${n}</span></td><td class="l">${why}</td></tr>`; };
+  const rows = (opt, ks) => ks.map(k => tr(fld(opt, k).l, fmtField(fld(opt, k), DEF[opt][k]), k)).join('');
+  const table = (h, body) => `<h4>${h}</h4><table><tr><th class="l">Input</th><th>Default</th><th class="l">Source</th><th class="l">Why</th></tr>${body}</table>`;
+  const html =
+    table('Both options', tr('Current rent', `${eur(DEF_RENT)} a year`, 'rent') + rows('A', ['V'])) +
+    table('Keep the villa', rows('A', ['Pv', 'Ps', 'Rp', 'Fp', 'Cp', 'Tv', 'Pa']) +
+      tr('Default rent type', `${MECH[DEF.A.mech].n} <a href="#d-types" class="small">(what is this?)</a>`, 'mech')) +
+    table('Share of the Castello: the deal', rows('B', ['C', 'CR', 'Sf', 'Tp', 'G'])) +
+    table('Share of the Castello: the hotel', rows('B', ['N', 'Occ', 'ADR', 'Fb', 'M', 'X']) + tr('Hotel profit ramp-up', RAMP.slow.n, 'ramp'));
+  const n = (html.match(/<tr class="/g) || []).length, own = (html.match(/<tr class="own"/g) || []).length;
+  document.getElementById('docs-defaults').innerHTML = `<p><b>${own} of ${n}</b> defaults are our assumptions (highlighted). The rest come from the lease, the investor’s proposal, the operator’s plan or the market.</p>` + html;
+  document.getElementById('docs').showModal();
+}
+function detailHTML(s, r) {
+  const i = s.in, f = FIELDS[s.opt].filter(f => f.tier === 'key');
+  const items = f.map(x => `<div><span>${x.l}</span>${fmtField(x, i[x.k], s)}</div>`);
+  if (s.opt === 'A') items.push(`<div><span>Rent type</span>${MECH[i.mech].n}</div>`);
+  else {
+    const a = afford(r);
+    items.push(`<div><span>Castello’s share</span>${pct(r.O)}</div>`,
+      `<div><span>Rent affordability</span>${a.ok ? '✓ Likely yes' : `<span class="warn">⚠ ${a.t}</span>`} <span class="muted">(${RAMP[s.ramp].n})</span></div>`);
+  }
+  return `<div class="dgrid">${items.join('')}</div>
+    ${s.notes ? `<p class="small" style="margin:0 0 12px"><span class="muted">Notes:</span> ${esc(s.notes)}</p>` : ''}
+    <div class="actions"><button class="btn primary" data-act="edit" data-id="${esc(s.id)}">Edit</button>
+    <button class="btn" data-act="dup" data-id="${esc(s.id)}">Duplicate</button>
+    <button class="btn danger" data-act="del" data-id="${esc(s.id)}">Delete</button></div>`;
+}
+
+function barsHTML() {
+  const Y = state.per, base = state.rent * Y;
+  const vals = state.list.map(s => ({ n: nameOf(s), v: periodValue(s, Y, !state.grace) }));
+  const max = Math.max(base, ...vals.map(x => x.v)) || 1;
+  const ref = `<span class="refline" style="left:${base/max*100}%"></span>`;
+  return `<div class="bars num">${vals.map(x => `<div>${esc(x.n)}</div><div class="track"><div class="fill" style="width:${x.v/max*100}%"></div>${ref}</div><div>${eur(x.v)}</div>`).join('')}
+    <div class="muted">Current rent</div><div class="track"><div class="fill base" style="width:${base/max*100}%"></div></div><div class="muted">${eur(base)}</div></div>`;
+}
+
+function fmtField(f, v, s) {
+  if (f.k === 'Sf') return s && s.sfm ? eur(v/12) + ' a month' : eur(v) + ' a year';
+  if (f.u === '%') return pct(v);
+  if (f.u === '€') return eur(v) + (f.post ? ' ' + f.post : '');
+  return v + (f.u ? ' ' + f.u : '');
+}
+
+// ---------- editor ----------
+function openEditor(s, editId) {
+  state.draft = structuredClone(s); state.editId = editId; state.orig = JSON.stringify(s); state.alt = {};
+  state.view = 'edit'; render(); scrollTo(0, 0);
+}
+
+function fieldHTML(f, v, s) {
+  const monthly = f.k === 'Sf' && s.sfm;
+  const shown = f.u === '%' ? +(v*100).toFixed(4) : monthly ? +(v/12).toFixed(2) : v;
+  const step = f.u === '%' ? 0.1 : f.u === '€' ? (f.k === 'ADR' ? 10 : monthly ? 100 : 1000) : f.u === '×' ? 0.1 : 1;
+  const pre = f.u === '€' ? '€' : '', post = f.k === 'Sf' ? (monthly ? 'a month' : 'a year') : f.u === '€' ? (f.post || '') : f.u;
+  const unit = f.k === 'Sf' ? `<div class="seg sm" role="group" aria-label="Fixed rent per">${[[0,'Per year'],[1,'Per month']].map(([m,l]) =>
+    `<button type="button" data-sfm="${m}" aria-pressed="${!!m === !!s.sfm}">${l}</button>`).join('')}</div>` : '';
+  const own = SRC[f.k] && SRC[f.k][0] === 'own', amt = f.u === '€';
+  return `<div class="field" data-fk="${f.k}"><div class="lab"><label for="f-${f.k}">${f.l}</label>${own ? `<span class="tag" data-own="${f.k}">Our assumption</span>` : ''}${unit}${f.h ? `<button type="button" class="i" aria-label="About ${esc(f.l)}: ${esc(f.h)}" data-tip="${esc(f.h)}">i</button>` : ''}</div>
+    <div class="inp">${pre ? `<span class="u">${pre}</span>` : ''}<input id="f-${f.k}" data-k="${f.k}" ${amt ? `type="text" data-amt value="${fmtIn(shown)}"` : `type="number" min="0" step="${step}" value="${shown}"`} inputmode="decimal" aria-describedby="e-${f.k}">${post ? `<span class="u">${post}</span>` : ''}</div>
+    <div class="err" id="e-${f.k}" hidden></div>
+    ${f.chips ? `<div class="chips">${f.chips.map(c => `<button type="button" class="chip" data-chip="${c}" aria-pressed="${v === c}">${kEur(c)}</button>`).join('')}</div>` : ''}
+    ${s.opt === 'A' ? '<div class="offnote">Not used by this rent type. Used by the other rent types in the chart.</div>' : ''}</div>`;
+}
+
+function renderEdit() {
+  const s = state.draft, i = s.in, F = FIELDS[s.opt];
+  const group = t => F.filter(f => f.tier === t).map(f => fieldHTML(f, i[f.k], s)).join('');
+  const left = s.opt === 'A' ? `
+      ${group('key')}
+      <fieldset><div class="legend">Rent type</div>
+        ${Object.entries(MECH).map(([k, m]) => `<label class="radio"><input type="radio" name="mech" value="${k}" ${i.mech === k ? 'checked' : ''}>
+          <span class="sw" style="background:${m.c}"></span><span><b>${m.n}</b><small data-desc="${k}">${m.d(i)}</small></span></label>`).join('')}
+      </fieldset>
+      <details><summary>Parameters</summary>${group('more')}</details>`
+    : `
+      ${group('key')}
+      <details id="addl"><summary>Additional parameters</summary>${group('more')}
+        <div class="hgroup"><h3>Hotel</h3><p class="muted">Used to check the hotel can afford the rent, and for extra rent.</p>${group('hotel')}</div></details>`;
+  app.innerHTML = `
+    <button class="link" data-act="back">← All scenarios</button>
+    <div class="typebar"><span class="muted small">Scenario type</span>
+      <div class="seg big" role="group" aria-label="Scenario type">${Object.entries(OPT).map(([k, l]) =>
+        `<button type="button" data-type="${k}" aria-pressed="${s.opt === k}">${l}</button>`).join('')}</div></div>
+    <input class="title" id="nm" aria-label="Scenario name" value="${esc(s.name)}" maxlength="100">
+    <div class="muted small">${s.opt === 'A' ? 'The villa is rented to the operator. Pick how the rent is worked out.' : 'The villa is exchanged for a share of the Castello. You earn that share of the rent the operator pays.'}</div>
+    <div class="editor">
+      <form id="form" onsubmit="return false">${left}
+        <div class="field"><div class="lab"><label for="notes">Notes <span class="muted" style="font-weight:400">optional</span></label></div>
+        <textarea id="notes" rows="3" maxlength="2000" placeholder="Access to the villa, risks, anything not in the numbers">${esc(s.notes)}</textarea></div>
+      </form>
+      <aside class="res" id="res" aria-live="polite"></aside>
+    </div>
+    <div class="savebar"><div class="wrap"><span class="state" id="dirty"></span>
+      <button class="btn" data-act="back">Cancel</button>
+      ${state.editId ? '<button class="btn" data-act="saveNew">Save as new</button>' : ''}
+      <button class="btn primary" data-act="save">${state.editId ? 'Save changes' : 'Save scenario'}</button></div></div>`;
+  updateEdit();
+}
+
+function updateEdit() {
+  const s = state.draft, i = s.in, r = calc(s, state.rent), rent = state.rent;
+  document.getElementById('nm').placeholder = suggest(s);
+  document.querySelectorAll('[data-desc]').forEach(el => el.textContent = MECH[el.dataset.desc].d(i));
+  document.querySelectorAll('[data-chip]').forEach(el => el.setAttribute('aria-pressed', +el.dataset.chip === i.Pv));
+  const d = document.getElementById('dirty');
+  d.textContent = isDirty() ? (state.editId ? 'Unsaved changes' : 'New scenario, not saved yet') : 'Saved';
+  d.className = 'state' + (isDirty() ? ' dirty' : '');
+  document.querySelectorAll('[data-own]').forEach(el => el.hidden = i[el.dataset.own] !== DEF[s.opt][el.dataset.own]);
+  const tip = (l, t) => `<button type="button" class="i" aria-label="About ${l}: ${t}" data-tip="${t}">i</button>`;
+  const incCard = `<div class="stat"><div class="k">Yearly income</div><div class="v">${eur(r.inc)}</div><div class="s">${delta(r.inc, rent)}</div></div>`;
+  const cols = '<tr><th class="l"></th><th>3 years</th><th>5 years</th><th>10 years</th></tr>';
+  const row = (l, fn, cls = '') => `<tr class="${cls}"><td class="l">${l}</td>${[3,5,10].map(Y => `<td>${eur(fn(Y))}</td>`).join('')}</tr>`;
+  const yard = row('Current rent', Y => rent*Y, 'yard');
+  if (s.opt === 'A') {
+    const used = USES[i.mech];
+    document.querySelectorAll('[data-fk]').forEach(el => el.classList.toggle('off', !used.includes(el.dataset.fk)));
+    const range = FIELDS.A[0].chips.map(x => `<span${x === i.Pv ? ' class="cur"' : ''}>${kEur(x)}</span><span${x === i.Pv ? ' class="cur"' : ''}>${eur(MECH[i.mech].f({ ...i, Pv: x }))} a year</span>`).join('');
+    document.getElementById('res').innerHTML = `<div class="stats">${incCard}
+        <div class="stat"><div class="k">If villa revenue is ${tip('villa revenue', 'Villa revenue is our assumption: there is no rental data yet. These are the values we test.')}</div><div class="range">${range}</div></div></div>
+      <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row('This scenario', r.total)}${yard}</table></div>
+      <div class="card"><h3>How each rent type pays as villa revenue changes</h3>${chartA(i, rent)}</div>`;
+    return fitRes();
+  }
+  const g = i.G ? `${i.G}-month rent grace period` : 'rent grace period', a = afford(r), gap = r.S - r.needS;
+  const zero = r.years.map((x, y) => RAMP[s.ramp].p[y] === 0 ? y + 1 : 0).filter(Boolean);
+  document.getElementById('res').innerHTML = `<div class="stats">${incCard}
+      <div class="stat"><div class="k">Castello’s share</div><div class="v">${pct(r.O)}</div></div>
+      <div class="stat"><div class="k">Compared to current ${tip('compared to current', 'What it takes to earn the current rent in a full year. Rent grace period not counted.')}</div>
+        <div class="v sm num">Rent ≥ ${eur(r.needS)} / yr<br><span class="muted" style="font-weight:400">or</span> share ≥ ${pct(r.needO)}</div>
+        <div class="s ${gap >= 0 ? '' : 'warn'}">${gap >= 0 ? `✓ Met: this rent is ${eur(gap)} above` : `⚠ Not met: this rent is ${eur(-gap)} short`}</div></div>
+      <button type="button" class="stat" data-act="aff" aria-expanded="${!!state.affOpen}" aria-controls="aff"><div class="k">Rent affordability</div>
+        <div class="v sm ${a.ok ? '' : 'warn'}">${a.ok ? '✓ Likely yes' : '⚠ ' + a.t.replace(/, fine/, '<br><span style="font-weight:400">Fine') + (a.t.includes(', fine') ? '</span>' : '')}</div></button>
+    </div>
+    <div class="card" style="padding:8px 16px"><table style="margin-top:0">${cols}${row(`Grace period: no rent ${tip('the rent grace period', `First ${g}: the operator pays no rent and the villa earns nothing.`)}`, Y => r.total(Y, false))}${row(`Grace period: current rent ${tip('current rent in the grace period', `First ${g}: the villa keeps earning its current rent.`)}`, Y => r.total(Y, true))}${yard}</table></div>
+    <details id="aff" ${state.affOpen ? 'open' : ''}><summary>Rent affordability, year by year</summary>
+      <div class="lab"><label for="ramp" class="small">Hotel profit ramp-up</label>
+        <select id="ramp" style="margin-left:auto;margin-right:8px">${Object.entries(RAMP).map(([k, v]) =>
+          `<option value="${k}" ${s.ramp === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select>${tip('the ramp-up options', RAMP_TIP)}</div>
+      <table class="small" style="margin-top:8px"><tr><th class="l"></th>${r.years.map((_, y) => `<th>Year ${y+1}</th>`).join('')}</tr>
+        <tr><td class="l" style="white-space:nowrap">Affordable</td>${r.years.map(x => `<td>${eur(x.max)}</td>`).join('')}</tr>
+        <tr><td class="l" style="white-space:nowrap">Rent due</td>${r.years.map(x => `<td>${eur(x.due)}</td>`).join('')}</tr>
+        <tr><td class="l"></td>${r.years.map(x => `<td>${x.ok ? '✓' : '<span class="warn">⚠</span>'}</td>`).join('')}</tr></table>
+      ${zero.length ? `<div class="muted small" style="margin-top:6px">Year ${zero.join(', ')}: hotel opening year, no profit assumed (${RAMP[s.ramp].n.toLowerCase()}).</div>` : ''}
+      <button class="link small" data-act="hotel">Change hotel assumptions</button></details>`;
+  document.querySelector('#aff summary').addEventListener('click', () => state.affJust = true);
+  document.getElementById('aff').addEventListener('toggle', e => {
+    state.affOpen = e.target.open; const just = state.affJust; state.affJust = false; const b = document.querySelector('[data-act="aff"]'); if (b) b.setAttribute('aria-expanded', state.affOpen); fitRes();
+    if (e.target.open && just) { const over = e.target.getBoundingClientRect().bottom - (innerHeight - 80); if (over > 0) scrollBy({ top: over + 12, behavior: 'smooth' }); }
+  });
+  fitRes();
+}
+
+// A results column taller than the screen pins by its bottom edge, so nothing hides under the save bar
+function fitRes() {
+  const res = document.getElementById('res'); if (!res) return;
+  res.style.top = Math.min(16, innerHeight - 80 - res.offsetHeight) + 'px';
+}
+addEventListener('resize', fitRes);
+
+function chartA(i, rent) {
+  const W = 480, H = 240, L = 52, R = 14, T = 14, B = 34;
+  const xmax = Math.max(120000, Math.ceil(i.Pv * 1.25 / 20000) * 20000);
+  const xs = Array.from({ length: 121 }, (_, n) => n * xmax / 120);
+  const series = Object.entries(MECH).map(([k, m]) => ({ k, m, pts: xs.map(x => [x, m.f({ ...i, Pv: x })]) }));
+  const top = Math.max(rent, ...series.flatMap(s => s.pts.map(p => p[1]))) * 1.08 || 1;
+  const step = 10 ** Math.floor(Math.log10(top)), ymax = Math.ceil(top / step * 2) / 2 * step;
+  const X = x => L + x / xmax * (W - L - R), Y = y => H - B - y / ymax * (H - T - B);
+  const line = s => `<polyline fill="none" stroke="${s.m.c}" stroke-width="${s.k === i.mech ? 3.5 : 2}" opacity="${s.k === i.mech ? 1 : .45}" stroke-linejoin="round" points="${s.pts.map(([x, y]) => X(x).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}"/>`;
+  const ticks = [0, .5, 1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your income under each rent type as villa revenue changes" style="width:100%;height:auto;font:11px system-ui;fill:#5f6878">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(ymax*t)}" y2="${Y(ymax*t)}" stroke="#eceef1"/><text x="${L - 6}" y="${Y(ymax*t) + 4}" text-anchor="end">${kEur(ymax*t)}</text>
+      <text x="${X(xmax*t)}" y="${H - B + 16}" text-anchor="${t === 0 ? 'start' : t === 1 ? 'end' : 'middle'}">${kEur(xmax*t)}</text>`).join('')}
+    <text x="${(L + W - R)/2}" y="${H - 4}" text-anchor="middle">Villa revenue a year</text>
+    <line x1="${X(i.Pv)}" x2="${X(i.Pv)}" y1="${T}" y2="${H - B}" stroke="#9aa1ad" stroke-dasharray="2 3"/>
+    <text x="${X(i.Pv) + 4}" y="${T + 10}">your revenue</text>
+    ${series.filter(s => s.k !== i.mech).map(line).join('')}${line(series.find(s => s.k === i.mech))}
+    <line x1="${L}" x2="${W - R}" y1="${Y(rent)}" y2="${Y(rent)}" stroke="#1d2433" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="${W - R}" y="${Y(rent) - 5}" text-anchor="end" style="fill:#1d2433">current rent</text>
+  </svg><div class="muted small">Coloured lines match the rent types on the left. Bold line: the one you picked.</div>`;
+}
+
+function leaveEditor(after) {
+  if (!isDirty()) { state.view = 'dash'; render(); return; }
+  const dlg = document.getElementById('leave');
+  document.getElementById('leave-title').textContent = state.editId ? `Save changes to “${nameOf(state.draft)}”?` : 'Save this new scenario?';
+  document.getElementById('leave-text').textContent = state.editId ? 'If you discard, the saved version stays as it was.' : 'If you discard, it will not be added to your scenarios.';
+  dlg.returnValue = 'stay';
+  dlg.onclose = () => {
+    if (dlg.returnValue === 'save') commit(false);
+    else if (dlg.returnValue === 'discard') { state.view = 'dash'; render(); }
+  };
+  dlg.showModal();
+}
+
+function commit(asNew) {
+  const bad = document.querySelector('#form [aria-invalid="true"]');
+  if (bad) { bad.focus(); return toast('Fix the highlighted field before saving.'); }
+  const s = structuredClone(state.draft);
+  if (!s.name.trim()) s.name = suggest(s);
+  if (state.editId && !asNew) {
+    s.id = state.editId;
+    state.list[state.list.findIndex(x => x.id === s.id)] = s;
+  } else {
+    const orig = state.editId && state.list.find(x => x.id === state.editId);
+    if (orig && s.name === orig.name) s.name += ' (copy)';
+    s.id = uid(); state.list.push(s);
+  }
+  persist(); state.open = s.id; state.view = 'dash'; render();
+  toast(`Saved “${s.name}”.`);
+}
+
+// ---------- events ----------
+app.addEventListener('click', e => {
+  const t = e.target.closest('button, tr.row'); if (!t) return;
+  const { act, id } = t.dataset;
+  if (t.dataset.new) return openEditor(cleanScenario({ opt: t.dataset.new, in: {} }), null);
+  if (t.dataset.row) { state.open = state.open === t.dataset.row ? null : t.dataset.row; render(); return document.querySelector(`.rowbtn[data-row="${CSS.escape(t.dataset.row)}"]`)?.focus(); }
+  if (t.dataset.per) { state.per = +t.dataset.per; return render(); }
+  if (t.dataset.type) { switchType(t.dataset.type); return renderEdit(); }
+  if (t.dataset.sfm) {
+    state.draft.sfm = t.dataset.sfm === '1';
+    const open = document.getElementById('addl')?.open; renderEdit();
+    if (open) document.getElementById('addl').open = true;
+    return document.querySelector(`[data-sfm="${t.dataset.sfm}"]`).focus();
+  }
+  if (t.dataset.chip) { state.draft.in.Pv = +t.dataset.chip; const el = document.getElementById('f-Pv'); el.value = fmtIn(+t.dataset.chip); el.removeAttribute('aria-invalid'); document.getElementById('e-Pv').hidden = true; return updateEdit(); }
+  const s = id && state.list.find(x => x.id === id);
+  if (act === 'edit') openEditor(s, s.id);
+  else if (act === 'dup') {
+    const c = { ...structuredClone(s), id: uid(), name: nameOf(s) + ' (copy)' };
+    state.list.splice(state.list.indexOf(s) + 1, 0, c); state.open = c.id; persist(); render(); toast('Duplicated.');
+  }
+  else if (act === 'del' && confirm(`Delete “${nameOf(s)}”? This can’t be undone.`)) {
+    state.list = state.list.filter(x => x !== s); persist(); render(); toast('Deleted.');
+  }
+  else if (act === 'link') copyLink();
+  else if (act === 'docs') openDocs();
+  else if (act === 'aff') { const d = document.getElementById('aff'); state.affJust = true; d.open = !d.open; }
+  else if (act === 'hotel') { const d = document.getElementById('addl'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('f-N').focus({ preventScroll: true }); }
+  else if (act === 'back') leaveEditor();
+  else if (act === 'save') commit(false);
+  else if (act === 'saveNew') commit(true);
+});
+app.addEventListener('input', e => {
+  const t = e.target, s = state.draft; if (!s) return;
+  if (t.id === 'nm') s.name = t.value;
+  else if (t.id === 'notes') s.notes = t.value;
+  else if (t.name === 'mech') { s.in.mech = t.value; }
+  else if (t.dataset.k) {
+    const f = FIELDS[s.opt].find(f => f.k === t.dataset.k), v = parseIn(t.value), err = document.getElementById('e-' + f.k);
+    if (!Number.isFinite(v) || v < 0) {
+      t.setAttribute('aria-invalid', 'true'); err.hidden = false;
+      err.textContent = `${t.value.trim() === '' ? 'Empty' : 'Not a valid number'}. Results still use ${fmtField(f, s.in[f.k], s)}.`;
+      return;
+    }
+    t.removeAttribute('aria-invalid'); err.hidden = true;
+    s.in[f.k] = f.u === '%' ? v / 100 : f.k === 'Sf' && s.sfm ? v * 12 : v;
+  } else return;
+  updateEdit();
+});
+app.addEventListener('change', e => { if (e.target.id === 'ramp') { state.draft.ramp = e.target.value; updateEdit(); return document.getElementById('ramp').focus(); }
+  if (e.target.id === 'grace') { state.grace = e.target.checked; renderDash(); document.getElementById('grace').focus(); } });
+document.getElementById('rent').addEventListener('input', e => {
+  const v = parseIn(e.target.value); if (!Number.isFinite(v) || v < 0) return;
+  state.rent = v; persist(); state.view === 'dash' ? renderDash() : updateEdit();
+});
+document.addEventListener('focusin', e => { if (e.target.matches('[data-amt]')) { const v = parseIn(e.target.value); if (Number.isFinite(v)) e.target.value = v; } });
+document.addEventListener('focusout', e => { if (e.target.matches('[data-amt]')) { const v = parseIn(e.target.value); if (Number.isFinite(v)) e.target.value = fmtIn(v); } });
+window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+document.getElementById('linkcopy').addEventListener('click', () => {
+  const f = document.getElementById('linkurl'); f.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  if (!ok) { f.focus(); f.select(); }
+  document.getElementById('link-msg').textContent = ok ? 'Copied.' : 'Copying is blocked here. Press Ctrl+C (⌘C on a Mac) now: the link is selected.';
+});
+let toastT;
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200); }
+
+// ---------- self-check against the source doc's worked numbers ----------
+(function selfCheck() {
+  const near = (a, b, msg) => console.assert(Math.abs(a - b) < 3, msg, a, b);
+  const b = calc(cleanScenario({ opt:'B', in:{} }), 21600);
+  near(b.O * 1e4, 984, 'B share 9.84%'); near(b.inc, 23607, 'B full year');
+  near(b.total(3, false), 59016, 'B 3y no rent'); near(b.total(3, true), 69816, 'B 3y rent continues');
+  near(b.total(10, false), 224262, 'B 10y'); near(b.maxS, 391234, 'B rent ceiling'); near(b.needS, 219600, 'B rent needed');
+  console.assert(b.years.map(x => x.ok).join() === 'false,false,false,true,true' && b.years[0].due === 120000, 'slow ramp-up years');
+  console.assert(calc(cleanScenario({ opt:'B', ramp:'plan', in:{} }), 21600).ok && cleanScenario({ opt:'B', ramp:'x', in:{} }).ramp === 'slow', 'plan ramp-up');
+  const a = k => calc(cleanScenario({ opt:'A', in:{ mech:k } }), 21600).inc;
+  near(a('share'), 30000, 'A share'); near(a('fixed'), 21450, 'A fixed'); near(a('cap'), 30000, 'A cap'); near(a('bonus'), 21900, 'A bonus');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'cap', Pv:20000 } }), 0).inc, 16500, 'A floor');
+  near(calc(cleanScenario({ opt:'A', in:{ mech:'cap', Pv:200000 } }), 0).inc, 82500, 'A cap limit');
+  const s = cleanScenario({ opt:'B', name:'x', in:{ C:'1e6' } });
+  console.assert(JSON.parse(fromB64(toB64(JSON.stringify(s)))).in.C === 1e6, 'link round trip');
+  console.assert(cleanScenario({ opt:'Z' }) === null && cleanScenario({ opt:'A', in:{ Pv:-5, mech:'nope' } }).in.mech === 'cap', 'validation');
+  console.assert(cleanScenario({ opt:'B', in:{} }).sfm === false && cleanScenario({ opt:'B', sfm:true, in:{} }).sfm === true && !('sfm' in cleanScenario({ opt:'A', in:{} })), 'per-month flag');
+  console.assert(Object.values(USES).every(u => u.every(k => k in DEF.A)), 'rent-type field map');
+  console.assert(parseIn('1,150,000') === 1150000 && parseIn(' 2 500 ') === 2500 && Number.isNaN(parseIn('')) && Number.isNaN(parseIn('12a')) && fmtIn(1150000) === '1,150,000', 'amount parsing');
+  console.assert(cleanScenario({ opt:'A', id:'"><img src=x onerror=alert(1)>', in:{ mech:'constructor' } }).id.indexOf('<') < 0 && cleanScenario({ opt:'A', in:{ mech:'constructor' } }).in.mech === DEF.A.mech && cleanScenario({ opt:'B', ramp:'__proto__', in:{} }).ramp === 'slow', 'shared-link validation');
+  window.__selfCheckRan = true;
+})();
+
+load();
+document.getElementById('rent').value = fmtIn(state.rent);
+render();
+</script>
+</body>
+</html>
